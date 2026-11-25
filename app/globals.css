@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f7f7f5;
+  --panel: #ffffff;
+  --ink: #1d1d1b;
+  --muted: #6b6b66;
+  --line: #e4e3de;
+  --accent: #2c5aa0;
+}
+body { background: var(--bg); color: var(--ink); font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.muted { color: var(--muted); }
+table.grid { display: table; width: 100%; border-collapse: collapse; font-size: 13px; }
+table.grid th, table.grid td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+table.grid th { font-weight: 600; color: var(--muted); background: #fafaf8; }
+.btn { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line); background: #fff; padding: 4px 10px; border-radius: 6px; font-size: 13px; }
+.btn:hover { background: #f0f0ec; }
+.btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn-primary:hover { background: #244b86; }
+input, textarea, select { border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; font-size: 13px; background: #fff; }
+pre.src { white-space: pre-wrap; font-size: 12px; background: #fafaf8; border: 1px solid var(--line); border-radius: 6px; padding: 8px; }
