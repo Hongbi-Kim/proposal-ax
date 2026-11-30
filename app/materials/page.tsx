@@ -13,7 +13,7 @@ export default async function Materials() {
   const count = (s: string) => MATERIALS.filter((m) => m.status === s).length;
   return (
     <div className="max-w-6xl">
-      <PageHeader title="③ 공동 자료 리스트" desc="리스트에는 항목명·담당자·필요 항목·위치만 적습니다. 상세 내용과 원본은 Drive 권한 폴더에만 둡니다. 출처 없는 항목은 등록하지 않습니다." />
+      <PageHeader title="③ 공동 자료 리스트" desc="리스트에는 항목명·담당자·쓰는 곳·위치만 적습니다. 위치 칸에는 드라이브에 올라간 것만 적고, 담당자 PC에만 있는 자료는 경로를 적지 않습니다(비공개). 상세 내용과 원본은 Drive 권한 폴더에만 둡니다. 출처 없는 항목은 등록하지 않습니다." />
       <WhereBar where={menu.where} who={viewer.name} note={access.note} />
 
       <div className="mb-4 grid grid-cols-2 gap-2 md:grid-cols-4">
@@ -25,10 +25,10 @@ export default async function Materials() {
       <section className="panel p-4 mb-4">
         <div className="flex items-center justify-between mb-2">
           <h2 className="text-[15px] font-semibold">자료 {MATERIALS.length}건</h2>
-          <span className="muted text-[12px]">{supplier ? `${me}님 담당 항목을 위에 표시합니다` : "로컬 에이전트가 만들고, 관리 에이전트가 중복을 정리합니다"}</span>
+          <span className="muted text-[12px]">{supplier ? `${me}님 담당 항목을 위에 표시합니다` : "각자 PC의 로컬 Claude가 자기 구역을 갱신하고, 서하늘 Claude가 루틴 마지막에 중복을 정리합니다"}</span>
         </div>
         <table className="grid">
-          <thead><tr><th>자료 이름</th><th>담당</th><th>쓰는 곳</th><th>민감도</th><th>상태</th><th>위치</th><th>비고</th></tr></thead>
+          <thead><tr><th>자료 이름</th><th>담당</th><th>쓰는 곳</th><th>민감도</th><th>상태</th><th>위치 (드라이브만)</th><th>비고</th></tr></thead>
           <tbody>
             {rows.map((m) => {
               const see = canSeeDetail(me, m);
@@ -40,7 +40,7 @@ export default async function Materials() {
                   <td className="text-[12px]">{m.usedFor}</td>
                   <td><Pill>{m.sensitivity}</Pill></td>
                   <td><Pill>{m.status}</Pill></td>
-                  <td className="text-[12px] break-all">{see ? m.location : <span className="text-stone-400">🔒 담당자·서하늘·대표만</span>}</td>
+                  <td className="text-[12px] break-all">{m.status === "로컬 PC에만 있음" ? <span className="text-stone-500">🔒 비공개 — 담당자 PC에만 있음{mine && supplier ? " (요청이 오면 드라이브에 업로드)" : ""}</span> : see ? m.location : <span className="text-stone-400">🔒 담당자·서하늘·대표만</span>}</td>
                   <td className="text-[12px]">{see ? m.note ?? "" : ""}</td>
                 </tr>
               );
@@ -60,12 +60,12 @@ export default async function Materials() {
             ))}
           </tbody>
         </table>
-        {supplier && conflicts.some((c) => c.result === "담당자 확인") ? <p className="mt-2 text-[12px] text-amber-800">확인 요청은 슬랙·이메일로도 받습니다. 답장으로 값을 알려 주시면 리스트에 반영됩니다.</p> : null}
+        {supplier && conflicts.some((c) => c.result === "담당자 확인") ? <p className="mt-2 text-[12px] text-amber-800">확인 요청은 구글챗·이메일로도 받습니다. 답장으로 값을 알려 주시면 리스트에 반영됩니다.</p> : null}
       </section>
 
       {me === "서하늘" ? (
         <section className="panel p-4">
-          <h2 className="text-[15px] font-semibold mb-2">관리 에이전트 기록 (중복 제거·항목 통합)</h2>
+          <h2 className="text-[15px] font-semibold mb-2">서하늘 Claude 기록 — 갱신 루틴 마지막 단계(중복 제거·항목 통합)</h2>
           <table className="grid">
             <thead><tr><th>시각</th><th>작업</th><th>내용</th></tr></thead>
             <tbody>{DEDUP_LOG.map((l) => <tr key={l.at + l.action}><td className="whitespace-nowrap">{l.at}</td><td><Pill tone="blue">{l.action}</Pill></td><td className="text-[12px]">{l.detail}</td></tr>)}</tbody>

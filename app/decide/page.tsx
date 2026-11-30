@@ -50,7 +50,7 @@ export default async function Decide() {
             ))}
           </tbody>
         </table>
-        {isCeo ? <p className="muted mt-2 text-[12px]">버튼은 시연용입니다. 실제로는 이메일 답장이나 슬랙 반응으로 결정합니다.</p> : null}
+        {isCeo ? <p className="muted mt-2 text-[12px]">버튼은 시연용입니다. 실제로는 이메일 답장이나 구글챗 답장으로 결정합니다.</p> : null}
       </section>
     </div>
   );

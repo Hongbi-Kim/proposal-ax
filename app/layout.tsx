@@ -4,7 +4,7 @@ import { currentViewer } from "./viewer";
 import { switchViewer } from "./viewer-actions";
 import { ACCESS, MENU, PERSONAS, type PersonaName } from "@/lib/demo/flow";
 
-export const metadata = { title: "제안 업무 흐름 시연", description: "Claude × 슬랙/이메일 × 구글 드라이브 제안 업무 흐름(역할별 mock 시연)" };
+export const metadata = { title: "제안 업무 흐름 시연", description: "Claude × 구글챗/이메일 × 구글 드라이브 제안 업무 흐름(역할별 mock 시연)" };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const viewer = await currentViewer();
@@ -56,7 +56,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               <div>회색 🔒 접근 권한 없음</div>
             </div>
             <div className="mt-3 rounded border border-amber-200 bg-amber-50 p-2 text-[11px] text-amber-900">
-              흐름 시연용 화면입니다. 실제 업무는 Claude(Skill·MCP)·슬랙/이메일·구글 드라이브에서 진행합니다. 대표 공고(A-01)와 회사 자료 값은 원본 기준이고, 나머지는 가상 데이터입니다.
+              흐름 시연용 화면입니다. 실제 업무는 Claude(Skill·MCP)·구글챗/이메일·구글 드라이브에서 진행합니다. 대표 공고(A-01)와 회사 자료 값은 원본 기준이고, 나머지는 가상 데이터입니다.
             </div>
           </aside>
           <main className="flex-1 min-w-0 p-6">{children}</main>

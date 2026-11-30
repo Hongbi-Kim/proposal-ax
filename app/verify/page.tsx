@@ -12,7 +12,7 @@ export default async function Verify() {
   const unsourced = VERIFY_ROWS.filter((r) => !r.sourceOk).length;
   return (
     <div className="max-w-5xl">
-      <PageHeader title="F6 출처 대조·승인" desc="초안의 수치를 Drive 원본과 대조합니다. 통과 기준은 '출처 없는 수치 0건'입니다. 대표는 전수 검토 대신 예외만 봅니다." />
+      <PageHeader title="⑦ 출처 대조·승인" desc="초안의 수치를 Drive 원본과 대조합니다. 통과 기준은 '출처 없는 수치 0건'입니다. 대표는 전수 검토 대신 예외만 봅니다." />
       <WhereBar where={menu.where} who={viewer.name} note={access.note} />
 
       <div className="mb-4 grid grid-cols-3 gap-2">
@@ -40,7 +40,7 @@ export default async function Verify() {
       </section>
 
       <section className="panel p-4">
-        <h2 className="text-[15px] font-semibold mb-2">탈락 사유 재발 검사 (F7 회고에서 주입)</h2>
+        <h2 className="text-[15px] font-semibold mb-2">탈락 사유 재발 검사 (⑧ 회고에서 주입)</h2>
         <table className="grid">
           <thead><tr><th>탈락 사유</th><th>검사</th><th>결과</th></tr></thead>
           <tbody>{RECURRENCE.map((r) => <tr key={r.tag}><td>{r.tag}</td><td className="text-[12px]">{r.check}</td><td><Pill>{r.result}</Pill></td></tr>)}</tbody>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<style>body{margin:0;background:#fff;font-family:'Noto Sans KR','Malgun Gothic',sans-serif}</style>
+</head>
+<body>
+<svg width="1560" height="980" viewBox="0 0 1560 980" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="ah" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#475569"/></marker>
+<marker id="ahg" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#188038"/></marker>
+</defs>
+<rect x="0" y="0" width="1560" height="980" fill="#ffffff"/>
+<text x="780" y="24" text-anchor="middle" font-size="19" font-weight="700" fill="#111827">제안 업무 개선 E2E — 팀 논의 확정 범위 (Claude × 구글챗/이메일 × 구글 드라이브)</text>
+<!-- phase header -->
+<rect x="150" y="34" width="1410" height="26" fill="#eef1f6"/>
+<text x="291" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2937">① 탐색·추천</text>
+<text x="573" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2937">② 참여 판단 (2단계)</text>
+<text x="855" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2937">③ 공동 자료 리스트 구축</text>
+<text x="1137" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2937">④ 필요자료 요청·승인</text>
+<text x="1419" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2937">⑤ 원본 취합</text>
+<!-- lane bands -->
+<rect x="0" y="62" width="1560" height="110" fill="#ffffff"/>
+<rect x="0" y="172" width="1560" height="110" fill="#f8f9fb"/>
+<rect x="0" y="282" width="1560" height="110" fill="#ffffff"/>
+<rect x="0" y="392" width="1560" height="110" fill="#f0f6ff"/>
+<rect x="0" y="502" width="1560" height="110" fill="#eaf2ff"/>
+<rect x="0" y="612" width="1560" height="110" fill="#fdf8f1"/>
+<rect x="0" y="722" width="1560" height="110" fill="#f1faf4"/>
+<!-- lane separators -->
+<g stroke="#d8dce3" stroke-width="1">
+<line x1="0" y1="62" x2="1560" y2="62"/>
+<line x1="0" y1="172" x2="1560" y2="172"/>
+<line x1="0" y1="282" x2="1560" y2="282"/>
+<line x1="0" y1="392" x2="1560" y2="392"/>
+<line x1="0" y1="502" x2="1560" y2="502"/>
+<line x1="0" y1="612" x2="1560" y2="612"/>
+<line x1="0" y1="722" x2="1560" y2="722"/>
+<line x1="0" y1="832" x2="1560" y2="832"/>
+</g>
+<!-- column separators -->
+<line x1="432" y1="34" x2="432" y2="832" stroke="#e5e7eb" stroke-width="1"/>
+<line x1="714" y1="34" x2="714" y2="832" stroke="#e5e7eb" stroke-width="1"/>
+<line x1="996" y1="34" x2="996" y2="832" stroke="#e5e7eb" stroke-width="1"/>
+<line x1="1278" y1="34" x2="1278" y2="832" stroke="#e5e7eb" stroke-width="1"/>
+<line x1="150" y1="34" x2="150" y2="832" stroke="#94a3b8" stroke-width="1.5"/>
+<!-- lane labels -->
+<g text-anchor="end">
+<text x="140" y="112" font-size="13" font-weight="700" fill="#1f2937">서하늘 (사업운영)</text>
+<text x="140" y="130" font-size="11" fill="#6b7280">1차 판단 · 주 사용자</text>
+<text x="140" y="222" font-size="13" font-weight="700" fill="#1f2937">대표</text>
+<text x="140" y="240" font-size="11" fill="#6b7280">최종 결정</text>
+<text x="140" y="332" font-size="13" font-weight="700" fill="#1f2937">문가람 · 오은재</text>
+<text x="140" y="350" font-size="11" fill="#6b7280">자료 공급</text>
+<text x="140" y="442" font-size="13" font-weight="700" fill="#1d4ed8">로컬 Claude</text>
+<text x="140" y="460" font-size="11" fill="#6b7280">리스트 갱신 루틴 · 각자 PC</text>
+<text x="140" y="552" font-size="13" font-weight="700" fill="#1d4ed8">Claude</text>
+<text x="140" y="570" font-size="11" fill="#6b7280">역할만 다른 같은 Claude 앱</text>
+<text x="140" y="662" font-size="13" font-weight="700" fill="#b45309">구글챗 / 이메일</text>
+<text x="140" y="680" font-size="11" fill="#6b7280">요청 · 승인 채널</text>
+<text x="140" y="772" font-size="13" font-weight="700" fill="#188038">구글 드라이브</text>
+<text x="140" y="790" font-size="11" fill="#6b7280">단일 소스 · 원본</text>
+</g>
+<!-- boxes -->
+<g font-size="11" fill="#1e293b" text-anchor="middle">
+<!-- ① 탐색·추천 -->
+<rect x="191" y="512" width="200" height="30" rx="6" fill="#dce9fb" stroke="#8fb4e8"/>
+<text x="291" y="531">나라장터 공고 수집 (신규 구축)</text>
+<rect x="191" y="550" width="200" height="46" rx="6" fill="#dce9fb" stroke="#8fb4e8"/>
+<text x="291" y="568">결과 전체 공개 + 우선순위 상위 정렬</text>
+<text x="291" y="585">추천안: 요약·ROI·채택확률(Fit)·링크</text>
+<rect x="191" y="104" width="200" height="28" rx="6" fill="#ffffff" stroke="#94a3b8"/>
+<text x="291" y="122">추천 목록 확인 — 전체 열람 가능</text>
+<!-- ② 참여 판단 -->
+<rect x="473" y="104" width="200" height="28" rx="6" fill="#ffffff" stroke="#94a3b8"/>
+<text x="573" y="122">1차 검토 · 추림</text>
+<rect x="473" y="206" width="200" height="32" rx="6" fill="#ffffff" stroke="#94a3b8"/>
+<text x="573" y="224">최종 Go / No-go</text>
+<text x="573" y="238">(사람이 결정)</text>
+<rect x="473" y="532" width="200" height="28" rx="6" fill="#dce9fb" stroke="#8fb4e8"/>
+<text x="573" y="550">참여 여부 기록</text>
+<rect x="473" y="744" width="200" height="26" rx="6" fill="#e6f4ea" stroke="#7cc493"/>
+<text x="573" y="761">참여 결정 기록 저장</text>
+<!-- ③ 공동 자료 리스트 -->
+<rect x="755" y="400" width="200" height="30" rx="6" fill="#dce9fb" stroke="#8fb4e8"/>
+<text x="855" y="419">사전 연동된 폴더만 읽음</text>
+<rect x="755" y="438" width="200" height="56" rx="6" fill="#dce9fb" stroke="#8fb4e8"/>
+<text x="855" y="456">로컬 파일 읽어</text>
+<text x="855" y="471">"자료이름-담당자" 리스트 생성</text>
+<text x="855" y="486">주기(매일/주별) 갱신 — 담당자 구역만</text>
+<rect x="755" y="540" width="200" height="44" rx="6" fill="#dce9fb" stroke="#8fb4e8"/>
+<text x="855" y="558">서하늘 Claude가 중복 제거·검수</text>
+<text x="855" y="575">(갱신 루틴 마지막 단계 · 항목 통합)</text>
+<rect x="755" y="744" width="200" height="44" rx="6" fill="#e6f4ea" stroke="#7cc493"/>
+<text x="855" y="762">공동 자료 리스트 (단일 소스)</text>
+<text x="855" y="779">항목명만 기재 — 상세 내용 X</text>
+<!-- ④ 필요자료 요청·승인 -->
+<rect x="1037" y="528" width="200" height="44" rx="6" fill="#dce9fb" stroke="#8fb4e8"/>
+<text x="1137" y="546">리스트 읽고 필요자료 파악</text>
+<text x="1137" y="563">보유 자료는 파일명과 함께 요청</text>
+<rect x="1037" y="580" width="200" height="26" rx="6" fill="#dce9fb" stroke="#8fb4e8"/>
+<text x="1137" y="597">승인 반영 → 리스트 갱신</text>
+<rect x="1037" y="648" width="200" height="28" rx="6" fill="#fdf3e7" stroke="#dcb98a"/>
+<text x="1137" y="666">요청 발송 (구글챗 or 이메일)</text>
+<rect x="1037" y="308" width="200" height="44" rx="6" fill="#ffffff" stroke="#94a3b8"/>
+<text x="1137" y="326">승인 · 파일 준비</text>
+<text x="1137" y="343">민감도(T1/T2) 구분</text>
+<!-- ⑤ 원본 취합 -->
+<rect x="1319" y="308" width="200" height="32" rx="6" fill="#ffffff" stroke="#94a3b8"/>
+<text x="1419" y="326">Drive에 업로드</text>
+<text x="1419" y="340">(PC 직접 전송 불가)</text>
+<rect x="1319" y="540" width="200" height="44" rx="6" fill="#dce9fb" stroke="#8fb4e8"/>
+<text x="1419" y="558">최신 리스트로 다음 단계 준비</text>
+<text x="1419" y="575">(초안 작성은 기존 설계 참조)</text>
+<rect x="1319" y="744" width="200" height="44" rx="6" fill="#e6f4ea" stroke="#7cc493"/>
+<text x="1419" y="762">원본 권한 폴더</text>
+<text x="1419" y="779">담당자 &amp; 서하늘 &amp; 대표</text>
+</g>
+<!-- arrows: gray = 사람 요청·결정 -->
+<g stroke="#475569" stroke-width="1.6" fill="none">
+<path d="M191 573 L170 573 L170 118 L189 118" marker-end="url(#ah)"/>
+<path d="M391 118 L471 118" marker-end="url(#ah)"/>
+<path d="M573 134 L573 204" marker-end="url(#ah)"/>
+<path d="M573 240 L573 530" marker-end="url(#ah)"/>
+<path d="M1137 572 L1137 646" marker-end="url(#ah)"/>
+<path d="M1237 655 L1262 655 L1262 330 L1239 330" marker-end="url(#ah)"/>
+<path d="M1237 328 L1317 328" marker-end="url(#ah)"/>
+</g>
+<!-- arrows: green = Drive 읽기·쓰기 -->
+<g stroke="#188038" stroke-width="1.5" fill="none">
+<path d="M573 562 L573 742" marker-end="url(#ahg)"/>
+<path d="M755 480 L735 480 L735 763 L753 763" stroke-dasharray="6 4" marker-end="url(#ahg)"/>
+<path d="M895 586 L895 742" marker-end="url(#ahg)"/>
+<path d="M915 742 L915 588" marker-end="url(#ahg)"/>
+<path d="M955 760 L985 760 L985 550 L1035 550" marker-end="url(#ahg)"/>
+<path d="M1037 593 L1005 593 L1005 780 L957 780" marker-end="url(#ahg)"/>
+<path d="M1319 330 L1300 330 L1300 762 L1317 762" marker-end="url(#ahg)"/>
+<path d="M1419 742 L1419 588" marker-end="url(#ahg)"/>
+</g>
+<!-- arrow labels -->
+<g font-size="10.5" font-weight="700">
+<text x="180" y="360" fill="#475569" text-anchor="middle" transform="rotate(-90 180 360)">추천안 전달</text>
+<text x="593" y="410" fill="#475569" text-anchor="start">최종 결정 전달</text>
+<text x="593" y="690" fill="#188038" text-anchor="start">결정 기록</text>
+<text x="725" y="640" fill="#188038" text-anchor="end">리스트 반영</text>
+<text x="884" y="668" fill="#188038" text-anchor="end">갱신 반영</text>
+<text x="926" y="668" fill="#188038" text-anchor="start">검수·조회</text>
+<text x="1000" y="700" fill="#188038" text-anchor="end" transform="rotate(-90 1000 700)">리스트 조회</text>
+<text x="1092" y="622" fill="#188038" text-anchor="end">갱신 반영</text>
+<text x="1292" y="560" fill="#475569" text-anchor="middle" transform="rotate(-90 1292 560)">요청</text>
+<text x="1277" y="318" fill="#188038" text-anchor="middle" transform="rotate(-90 1277 318)">원본 업로드</text>
+<text x="1408" y="672" fill="#188038" text-anchor="end">리스트 조회 (읽기)</text>
+</g>
+<!-- legend -->
+<line x1="150" y1="846" x2="1410" y2="846" stroke="#d8dce3" stroke-width="1"/>
+<g font-size="12" fill="#111827">
+<text x="150" y="872" font-weight="700">◆ 참여 결정은 사람 몫 — AI는 요약·ROI·Fit 등 근거만 제시 (서하늘 1차 → 대표 최종)</text>
+<text x="150" y="894" font-weight="700">◆ 리스트의 실재 = 구글 드라이브 — 항목명만 기재(상세 내용 X) · 중복 제거는 서하늘 Claude가 담당</text>
+<text x="150" y="916" font-weight="700">◆ PC-to-PC 전송 불가 — 모든 파일은 Drive 경유, 원본 권한 = 담당자 &amp; 서하늘 &amp; 대표</text>
+<text x="150" y="938">채택확률은 Fit 중심으로 포함 — 산정 규칙은 팀 논의 예정 [미확인]</text>
+<text x="150" y="960">로컬 Claude는 별도 프로그램이 아니라 각자 PC에서 동작하는 Claude — 폴더는 담당자가 사전 연동. 이후 흐름(초안·검수·회고)은 기존 설계(TO-BE v10 · PRD v4) 참조</text>
+</g>
+<g font-size="12">
+<text x="1000" y="872" fill="#1d4ed8" font-weight="700">— 파랑: Claude·에이전트</text>
+<text x="1000" y="894" fill="#b45309" font-weight="700">— 주황: 구글챗/이메일 요청·승인</text>
+<text x="1000" y="916" fill="#188038" font-weight="700">— 초록: Drive 읽기·쓰기 (점선 = 주기 실행)</text>
+<text x="1000" y="938" fill="#475569" font-weight="700">— 회색: 사람 요청·결정</text>
+<text x="1000" y="960" fill="#6b7280">노션은 이번 논의에서 제외 — 단일 소스는 Drive [11/25 미팅]</text>
+</g>
+</svg>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>

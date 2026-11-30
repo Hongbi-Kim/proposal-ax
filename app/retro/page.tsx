@@ -9,7 +9,7 @@ export default async function Retro() {
   const tags = [...new Set(RETRO.map((r) => r.tag))];
   return (
     <div className="max-w-5xl">
-      <PageHeader title="F7 회고·환류" desc="평가의견을 탈락 사유 태그로 정리해 Drive 회고 문서에 남기고, 다음 공고 추천(F2)과 초안(F5)·대조(F6)에 다시 넣습니다." />
+      <PageHeader title="⑧ 회고·환류" desc="평가의견을 탈락 사유 태그로 정리해 Drive 회고 문서에 남기고, 다음 공고 추천(①)과 초안(⑥)·대조(⑦)에 다시 넣습니다." />
       <WhereBar where={menu.where} who={viewer.name} note={access.note ?? "11/25 범위 이후 단계"} />
       <div className="mb-4 flex flex-wrap gap-2">{tags.map((t) => <div key={t} className="panel px-3 py-2 text-[13px]"><b>{t}</b> <span className="muted">{RETRO.filter((r) => r.tag === t).length}건</span></div>)}</div>
       <section className="panel p-4">

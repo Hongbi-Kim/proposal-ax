@@ -8,7 +8,7 @@ export default async function Draft() {
   if (access.state !== "use") return <Gate title={menu.label} who={viewer.name} access={access} />;
   return (
     <div className="max-w-5xl">
-      <PageHeader title="F5 초안 작성" desc="작성 Skill은 공동 리스트에 출처가 있는 항목만 인용합니다. 없는 실적은 [미확보]로 남기고, 차별화 전략은 사람이 씁니다." />
+      <PageHeader title="⑥ 초안 작성" desc="작성 Skill은 공동 리스트에 출처가 있는 항목만 인용합니다. 없는 실적은 [미확보]로 남기고, 차별화 전략은 사람이 씁니다." />
       <WhereBar where={menu.where} who={viewer.name} note="11/25 범위 이후 단계 — TO-BE v10 설계 기준" />
 
       <section className="panel p-4 mb-4 space-y-2 bg-stone-50">

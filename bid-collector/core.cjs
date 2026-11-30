@@ -1,0 +1,550 @@
+/*
+ * 나라장터 입찰공고 수집 — 공통 로직 (Node·Google Apps Script 공용)
+ *
+ * - Node: require("./core.cjs") 로 불러 테스트·로컬 실행
+ * - Apps Script: build.mjs 가 이 파일과 gas.js 를 합쳐 dist/Code.gs 를 만든다
+ *   (Apps Script 에는 module 객체가 없으므로 맨 아래 export 는 무시된다)
+ *
+ * HTTP 는 동기 함수 http(url) -> 응답 문자열 로 주입한다.
+ *   Apps Script: UrlFetchApp.fetch(url).getContentText()
+ *   Node(run.mjs): curl 동기 실행
+ */
+var BidCore = (function () {
+  var BASE = "https://apis.data.go.kr/1230000/ad/BidPublicInfoService02";
+  var OP_LIST = "getBidPblancListInfoServcPPSSrch02"; // 나라장터검색조건에 의한 입찰공고용역조회
+  var OP_ATCH = "getBidPblancListInfoAtchFileInfo02"; // 입찰공고목록 첨부파일정보조회
+  var OP_BSIS = "getBidPblancListInfoServcBsisAmount02"; // 용역 기초금액조회
+  var OP_EORDER = "getBidPblancListInfoEorderAtchFileInfo02"; // e발주 첨부파일정보조회 — 제안요청서가 여기에만 있는 공고가 있다
+  var PAGE_SIZE = 100;
+  var MAX_PAGES = 20; // 조회어 1개·구간 1개당 안전 상한(2,000건)
+  var KST_MS = 9 * 60 * 60 * 1000;
+
+  // 기본 키워드 — 시트의 「키워드」 탭이 비어 있을 때만 쓴다 (2026-11-24~30 실제 225건으로 점검)
+  var DEFAULT_CONFIG = {
+    queries: ["AI", "인공지능", "디지털", "교육", "역량강화", "리빙랩"],
+    includeA: ["AI", "인공지능", "디지털", "DX", "AX", "SW", "코딩", "데이터", "에듀테크"],
+    includeB: ["교육", "과정", "역량", "연수", "인재", "아카데미", "캠프", "양성", "리빙랩", "경진대회", "해커톤", "챌린지", "CHALLENGE", "프로그램", "콘텐츠"],
+    includeClasses: [], // 이 분류는 포함어 검사 없이 통과(제외 규칙은 적용). 기본 없음
+    excludeClasses: [
+      "운영 및 유지관리", "운송서비스", "ICT사업 컨설팅", "보험서비스", "임대", "폐기물 처리",
+      "시스템 운영환경 구축", "숙박서비스", "시설물관리, 청소 등", "전시관 및 홍보관 설치",
+      "DB구축 및 자료입력", "설계", "CM", "수리", "디자인",
+    ],
+    excludeWords: [
+      "유지보수", "유지관리", "유지 관리", "유지 보수", "감리", "ISP", "정보화전략", "마이그레이션", "전산", "서버", "네트워크", "장비", "시스템 구축", "플랫폼 구축", "시스템 개발", "고도화",
+      "임차", "버스", "통학", "통근", "셔틀", "차량", "복사기", "복합기",
+      "청소", "미화", "폐기물", "승강기", "공사", "설계", "건설", "건축", "증축", "PMC",
+      "보험", "속기", "회의록",
+      "조류독감", "살처분", "가축방역", "AIS",
+      "마을만들기", "기초생활거점", "생활여건개조", "도시재생", "지역역량강화", "주민역량강화",
+      "늘봄", "돌봄", "교육여행", "체험학습", "영화",
+    ],
+  };
+
+  // ── 날짜 (항상 KST 기준 문자열) ────────────────────────────
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function kstParts(date) {
+    var d = new Date(date.getTime() + KST_MS);
+    return { y: d.getUTCFullYear(), m: pad(d.getUTCMonth() + 1), d: pad(d.getUTCDate()), h: pad(d.getUTCHours()), i: pad(d.getUTCMinutes()), s: pad(d.getUTCSeconds()) };
+  }
+  /** API 조회일시 형식 YYYYMMDDHHMM */
+  function fmtApi(date) { var p = kstParts(date); return "" + p.y + p.m + p.d + p.h + p.i; }
+  /** API 응답과 같은 형식 YYYY-MM-DD HH:MM:SS (문자열 비교용) */
+  function fmtStamp(date) { var p = kstParts(date); return p.y + "-" + p.m + "-" + p.d + " " + p.h + ":" + p.i + ":" + p.s; }
+
+  /**
+   * [from, to] 를 API 한도 이하 구간으로 나눈다.
+   * 한도는 '시각 차이'가 아니라 '날짜 칸수(최대 7일)'로 판정된다(실측 2026-11-30):
+   *   11/24 00:00~11/30 23:59 통과, 11/23 13:39~11/30 13:38 → [07] 입력범위값 초과
+   * 그래서 하루 단위(00:00~23:59)로 7일씩 끊는다. 첫날은 from 의 날짜 00:00 부터.
+   */
+  function splitWindows(from, to) {
+    var out = [];
+    var DAY = 24 * 60 * 60 * 1000;
+    var p = kstParts(from);
+    var dayStart = Date.UTC(p.y, Number(p.m) - 1, Number(p.d)) - KST_MS; // from 날짜의 KST 00:00
+    var end = to.getTime();
+    while (dayStart <= end) {
+      var e = Math.min(dayStart + 7 * DAY - 60 * 1000, end);
+      out.push({ bgn: fmtApi(new Date(dayStart)), end: fmtApi(new Date(e)) });
+      dayStart += 7 * DAY;
+    }
+    return out;
+  }
+
+  // ── API 호출 ──────────────────────────────────────────────
+  function qs(params) {
+    var parts = [];
+    for (var k in params) {
+      if (params[k] === undefined || params[k] === null || params[k] === "") continue;
+      // serviceKey 는 포털에서 받은 '인코딩된' 키를 그대로 붙인다(이중 인코딩 방지)
+      parts.push(k + "=" + (k === "serviceKey" ? params[k] : encodeURIComponent(params[k])));
+    }
+    return parts.join("&");
+  }
+  function listUrl(key, win, query, pageNo) {
+    return BASE + "/" + OP_LIST + "?" + qs({ serviceKey: key, type: "json", numOfRows: PAGE_SIZE, pageNo: pageNo, inqryDiv: 1, inqryBgnDt: win.bgn, inqryEndDt: win.end, bidNtceNm: query });
+  }
+  function atchUrl(key, no, ord) {
+    return BASE + "/" + OP_ATCH + "?" + qs({ serviceKey: key, type: "json", numOfRows: 50, pageNo: 1, inqryDiv: 2, bidNtceNo: no, bidNtceOrd: ord, bsnsDivCd: 5 });
+  }
+  function eorderUrl(key, no, ord) {
+    return BASE + "/" + OP_EORDER + "?" + qs({ serviceKey: key, type: "json", numOfRows: 50, pageNo: 1, inqryDiv: 2, bidNtceNo: no, bidNtceOrd: ord });
+  }
+  function bsisUrl(key, no, ord) {
+    return BASE + "/" + OP_BSIS + "?" + qs({ serviceKey: key, type: "json", numOfRows: 10, pageNo: 1, inqryDiv: 2, bidNtceNo: no, bidNtceOrd: ord });
+  }
+
+  /** 응답 문자열 → { items, totalCount }. 오류면 code·message 를 담은 Error 를 던진다 */
+  function parseResponse(text) {
+    var data;
+    try { data = JSON.parse(text); } catch (e) {
+      throw apiError("PARSE", "JSON 이 아닌 응답: " + String(text).slice(0, 120));
+    }
+    var errBody = data["nkoneps.com.response.ResponseError"];
+    if (errBody) throw apiError(errBody.header.resultCode, errBody.header.resultMsg);
+    var res = data.response || data;
+    if (!res.header || res.header.resultCode !== "00") {
+      throw apiError(res.header ? res.header.resultCode : "UNKNOWN", res.header ? res.header.resultMsg : String(text).slice(0, 120));
+    }
+    var body = res.body || {};
+    var items = body.items || [];
+    if (!Array.isArray(items)) items = items.item ? [].concat(items.item) : [];
+    return { items: items, totalCount: Number(body.totalCount || 0) };
+  }
+  function apiError(code, msg) { var e = new Error("[" + code + "] " + msg); e.code = code; return e; }
+
+  /** 오류 코드 → 담당자가 할 일 (조달청 OpenAPI 참고자료 1.3 「에러코드별 조치방안」 기준으로 풀어 씀) */
+  var ERROR_ACTIONS = {
+    "01": "나라장터 쪽 일시 장애입니다. 내일 자동으로 다시 조회합니다. 3일 넘게 계속되면 조달청 데이터관리팀(042-724-7685)에 문의",
+    "02": "나라장터 쪽 일시 장애입니다. 내일 자동으로 다시 조회합니다",
+    "04": "나라장터 쪽 일시 장애입니다. 내일 자동으로 다시 조회합니다",
+    "05": "응답 시간 초과입니다. 내일 자동으로 다시 조회합니다",
+    "06": "날짜 형식 오류 — API 사양이 바뀌었을 수 있습니다. 사용법 탭의 '코드를 고쳐야 할 때' 참고",
+    "07": "조회 범위 초과 — API 사양(조회 기간 한도 등)이 바뀌었을 수 있습니다. 사용법 탭의 '코드를 고쳐야 할 때' 참고",
+    "08": "필수값 누락 — API 사양이 바뀌었을 수 있습니다. 사용법 탭의 '코드를 고쳐야 할 때' 참고",
+    "10": "인증키가 비어 있습니다. 스크립트 속성 G2B_SERVICE_KEY 확인",
+    "11": "필수값 누락 — API 사양이 바뀌었을 수 있습니다. 사용법 탭의 '코드를 고쳐야 할 때' 참고",
+    "12": "서비스 주소가 없거나 폐기됨 — 조달청이 새 버전 API 를 냈을 수 있습니다. 공공데이터포털에서 '나라장터 입찰공고정보서비스' 최신 버전 확인",
+    "20": "활용 승인 전입니다. 공공데이터포털 마이페이지에서 승인 상태 확인(보통 1~3일)",
+    "22": "하루 호출 한도 초과 — 내일 자동으로 이어서 조회합니다. 자주 나면 조회어 수를 줄이거나 포털에서 트래픽 변경 신청",
+    "30": "등록되지 않은 인증키 — 스크립트 속성 G2B_SERVICE_KEY 에 포털의 '일반 인증키(Encoding)' 값을 그대로 넣었는지 확인",
+    "31": "인증키 활용기간 만료 — 공공데이터포털 마이페이지에서 활용 연장 신청 후 승인되면 자동으로 다시 됩니다",
+    "32": "등록되지 않은 IP/도메인 — 포털 활용신청 정보에서 IP 제한을 해제",
+    "PARSE": "JSON 이 아닌 응답(대개 인증키 문제) — 스크립트 속성 G2B_SERVICE_KEY 확인",
+  };
+  function errorAction(code) { return ERROR_ACTIONS[code] || "알 수 없는 오류 — 사용법 탭의 '코드를 고쳐야 할 때' 참고"; }
+
+  /** 구간 × 조회어 전체를 페이지 끝까지 조회. 실패한 조회는 errors 에 남기고 계속 진행 */
+  function fetchAll(http, key, windows, queries) {
+    var raw = [];
+    var errors = [];
+    var calls = 0;
+    for (var w = 0; w < windows.length; w++) {
+      for (var q = 0; q < queries.length; q++) {
+        for (var page = 1; page <= MAX_PAGES; page++) {
+          try {
+            calls++;
+            var r = parseResponse(http(listUrl(key, windows[w], queries[q], page)));
+            for (var i = 0; i < r.items.length; i++) raw.push({ item: r.items[i], query: queries[q] });
+            if (page * PAGE_SIZE >= r.totalCount || r.items.length === 0) break;
+          } catch (e) {
+            errors.push({ window: windows[w].bgn + "~" + windows[w].end, query: queries[q], page: page, code: e.code || "UNKNOWN", error: String(e.message || e) });
+            break;
+          }
+        }
+      }
+    }
+    return { raw: raw, errors: errors, calls: calls };
+  }
+
+  /** 공고번호 기준으로 합친다 — 차수가 가장 큰 것을 남기고, 걸린 조회어는 모두 기록 */
+  function mergeItems(raw) {
+    var map = {};
+    var order = [];
+    for (var i = 0; i < raw.length; i++) {
+      var it = raw[i].item;
+      var no = it.bidNtceNo;
+      if (!map[no]) { map[no] = { item: it, queries: [] }; order.push(no); }
+      else if (String(it.bidNtceOrd) > String(map[no].item.bidNtceOrd)) map[no].item = it;
+      if (map[no].queries.indexOf(raw[i].query) < 0) map[no].queries.push(raw[i].query);
+    }
+    return order.map(function (no) { return map[no]; });
+  }
+
+  // ── 포함/제외 판정 ────────────────────────────────────────
+  function findWord(text, words) {
+    var t = String(text || "").toUpperCase();
+    for (var i = 0; i < words.length; i++) {
+      if (words[i] && t.indexOf(String(words[i]).toUpperCase()) >= 0) return words[i];
+    }
+    return null;
+  }
+  function trim(s) { return String(s || "").replace(/^\s+|\s+$/g, ""); }
+
+  /** → { keep, reason } . reason 은 제외 사유(사람이 읽는 문장) */
+  function classify(item, cfg) {
+    var name = item.bidNtceNm || "";
+    var cls = trim(item.pubPrcrmntMidClsfcNm);
+    if (cfg.excludeClasses.indexOf(cls) >= 0) return { keep: false, reason: "제외 분류: " + cls };
+    var ex = findWord(name, cfg.excludeWords);
+    if (ex) return { keep: false, reason: "제외어: " + ex };
+    if (cfg.includeClasses.indexOf(cls) >= 0) return { keep: true, reason: "포함 분류: " + cls };
+    var a = findWord(name, cfg.includeA);
+    var b = findWord(name, cfg.includeB);
+    if (!a) return { keep: false, reason: "포함어(기술) 없음" };
+    if (!b) return { keep: false, reason: "포함어(교육) 없음" };
+    return { keep: true, reason: a + " + " + b };
+  }
+
+  // ── 첨부·기초금액 ─────────────────────────────────────────
+  var RFP_DIV = ["과업지시서", "제안요청서"];
+  // 실측 파일명: 제안요청서 / 제안 요청서 / 과업지시서 / 과업설명서 / 과업안내 / 과업내용서
+  var RFP_NAME = /제안\s*요청서|과업\s*(지시|설명|안내|내용)|RFP/i;
+  function isRfp(a) { return RFP_DIV.indexOf(a.docDiv) >= 0 || RFP_NAME.test(a.fileName); }
+
+  /**
+   * 첨부 = 첨부파일정보 + e발주 첨부(제안요청서). 둘 다 실패·0건이면 목록 응답의 공고규격파일 1~10 으로 대신한다.
+   * 순번은 출처 접두어를 붙여 구분한다(A1 = 첨부파일정보 1번, E7 = e발주 7번, S1 = 공고규격서 1번).
+   */
+  function fetchAttachments(http, key, item) {
+    var list = [];
+    var calls = 0;
+    try {
+      calls++;
+      var r = parseResponse(http(atchUrl(key, item.bidNtceNo, item.bidNtceOrd)));
+      for (var i = 0; i < r.items.length; i++) {
+        var a = r.items[i];
+        list.push(normAtch(item, "A" + a.atchSno, a.atchDocDivNm, a.atchFileNm, a.atchFileUrl));
+      }
+    } catch (e) { /* 다음 경로 */ }
+    try {
+      calls++;
+      var r2 = parseResponse(http(eorderUrl(key, item.bidNtceNo, item.bidNtceOrd)));
+      for (var j = 0; j < r2.items.length; j++) {
+        var b = r2.items[j];
+        if (!b.eorderAtchFileNm) continue; // 파일명 없는 빈 슬롯이 함께 온다
+        list.push(normAtch(item, "E" + b.atchSno, b.eorderDocDivNm, b.eorderAtchFileNm, b.eorderAtchFileUrl));
+      }
+    } catch (e) { /* 다음 경로 */ }
+    if (!list.length) {
+      for (var k = 1; k <= 10; k++) {
+        if (item["ntceSpecFileNm" + k]) list.push(normAtch(item, "S" + k, "", item["ntceSpecFileNm" + k], item["ntceSpecDocUrl" + k]));
+      }
+    }
+    return { list: list, calls: calls };
+  }
+  function normAtch(item, sno, docDiv, fileName, url) {
+    var a = { bidNtceNo: item.bidNtceNo, bidNtceOrd: item.bidNtceOrd, atchSno: sno, docDiv: trim(docDiv), fileName: fileName || "", url: url || "" };
+    a.rfp = isRfp(a);
+    return a;
+  }
+  /** 대표 RFP 1개: 파일명이 '제안요청서'인 것 > 그 외 RFP 후보, 같은 순위면 hwp/hwpx 원본을 pdf 변환본보다 앞에 */
+  function pickRfp(list) {
+    function rank(a) { return (/제안\s*요청서|RFP/i.test(a.fileName) ? 0 : 2) + (/\.pdf$/i.test(a.fileName) ? 1 : 0); }
+    var rfps = list.filter(function (a) { return a.rfp; });
+    rfps.sort(function (x, y) { return rank(x) - rank(y); });
+    return rfps[0] || null;
+  }
+  function fetchBasisAmount(http, key, item) {
+    try {
+      var r = parseResponse(http(bsisUrl(key, item.bidNtceNo, item.bidNtceOrd)));
+      if (r.items.length) return { bssamt: r.items[0].bssamt || "", bssamtOpenDt: r.items[0].bssamtOpenDt || "" };
+    } catch (e) { /* 공개 전이면 비어 있음 */ }
+    return { bssamt: "", bssamtOpenDt: "" };
+  }
+
+  // ── 시트 행 ───────────────────────────────────────────────
+  function num(v) { return v === "" || v === undefined || v === null || isNaN(Number(v)) ? "" : Number(v); }
+
+  /** 「공고목록」 스크립트 컬럼(순서 고정). 이 뒤의 컬럼은 사람이 쓰는 칸 */
+  var LIST_COLUMNS = [
+    ["공고번호", function (c) { return c.item.bidNtceNo; }],
+    ["차수", function (c) { return c.item.bidNtceOrd; }],
+    ["공고상태", function (c) { return c.status; }],
+    ["공고종류", function (c) { return c.item.ntceKindNm; }],
+    ["공고명", function (c) { return c.item.bidNtceNm; }],
+    ["공고기관", function (c) { return c.item.ntceInsttNm; }],
+    ["수요기관", function (c) { return c.item.dminsttNm; }],
+    ["분류", function (c) { return trim(c.item.pubPrcrmntMidClsfcNm); }],
+    ["세부분류", function (c) { return trim(c.item.pubPrcrmntClsfcNm); }],
+    ["계약방법", function (c) { return c.item.cntrctCnclsMthdNm; }],
+    ["낙찰방법", function (c) { return c.item.sucsfbidMthdNm; }],
+    ["게시일시", function (c) { return c.item.bidNtceDt; }],
+    ["참가자격등록마감", function (c) { return c.item.bidQlfctRgstDt; }],
+    ["입찰마감", function (c) { return c.item.bidClseDt; }],
+    ["개찰일시", function (c) { return c.item.opengDt; }],
+    ["추정가격", function (c) { return num(c.item.presmptPrce); }],
+    ["배정예산", function (c) { return num(c.item.asignBdgtAmt); }],
+    ["기초금액", function (c) { return num(c.basis && c.basis.bssamt); }],
+    ["공동수급", function (c) { return c.item.cmmnSpldmdMethdNm; }],
+    ["업종제한", function (c) { return c.item.indstrytyLmtYn; }],
+    ["공고상세URL", function (c) { return c.item.bidNtceDtlUrl; }],
+    ["RFP파일명", function (c) { return c.rfp ? c.rfp.fileName : ""; }],
+    ["RFP URL", function (c) { return c.rfp ? c.rfp.url : ""; }],
+    ["이전공고번호", function (c) { return c.item.befBidBbancNo; }],
+    ["변경사유", function (c) { return c.item.chgNtceRsn; }],
+    ["매칭", function (c) { return c.reason + " (조회어: " + c.queries.join(", ") + ")"; }],
+    ["최초수집", function (c) { return c.firstSeen; }],
+    ["최종갱신", function (c) { return c.updatedAt; }],
+  ];
+  var HUMAN_COLUMNS = ["1차 검토(서하늘)", "메모", "대표 Go/No-go", "판단일"];
+  var ATCH_COLUMNS = ["공고번호", "차수", "순번", "문서구분", "파일명", "URL", "RFP", "수집일"];
+  var EXCL_COLUMNS = ["공고번호", "차수", "공고명", "공고기관", "분류", "게시일시", "입찰마감", "제외사유", "조회어", "공고상세URL", "수집일"];
+  var LOG_COLUMNS = ["실행시각", "조회구간", "API호출", "조회건수", "공고(중복제거)", "통과", "제외", "신규", "변경", "마감처리", "오류"];
+
+  function listRow(c) { return LIST_COLUMNS.map(function (col) { var v = col[1](c); return v === undefined || v === null ? "" : v; }); }
+  function atchRows(list, stamp) { return list.map(function (a) { return [a.bidNtceNo, a.bidNtceOrd, a.atchSno, a.docDiv, a.fileName, a.url, a.rfp ? "Y" : "", stamp]; }); }
+  function exclRow(m, reason, stamp) {
+    var it = m.item;
+    return [it.bidNtceNo, it.bidNtceOrd, it.bidNtceNm, it.ntceInsttNm, trim(it.pubPrcrmntMidClsfcNm), it.bidNtceDt, it.bidClseDt, reason, m.queries.join(", "), it.bidNtceDtlUrl, stamp];
+  }
+  /** 「공고상세」: 응답 필드 전체 + 기초금액. header 에 없는 필드는 뒤에 추가 */
+  function detailRow(header, item, basis, stamp) {
+    var rec = {};
+    for (var k in item) rec[k] = item[k];
+    rec.bssamt = basis ? basis.bssamt : "";
+    rec.bssamtOpenDt = basis ? basis.bssamtOpenDt : "";
+    rec._collectedAt = stamp;
+    for (var f in rec) if (header.indexOf(f) < 0) header.push(f);
+    return header.map(function (h) { var v = rec[h]; return v === undefined || v === null ? "" : String(v); });
+  }
+
+  // ── 신규/변경/마감 판정 ───────────────────────────────────
+  var CHANGE_FIELDS = ["bidNtceOrd", "ntceKindNm", "bidClseDt", "opengDt", "presmptPrce", "asignBdgtAmt", "chgDt"];
+  function changeSig(item) { return CHANGE_FIELDS.map(function (f) { return String(item[f] || ""); }).join("|"); }
+  function isClosed(clseDt, nowStamp) { return !!clseDt && String(clseDt) < nowStamp; }
+  /** 마감 판정 기준: 입찰마감, 없으면 개찰일시(협상에 의한 계약은 입찰마감이 비어 있는 경우가 많다) */
+  function closeAt(item) { return item.bidClseDt || item.opengDt || ""; }
+
+  /**
+   * prev: 시트에 이미 있는 행 정보 { status, sig, firstSeen } 또는 null
+   * 상태는 유지형(sticky): 신규·변경 표시는 다음 변경이나 마감 전까지 남는다
+   */
+  function decideStatus(item, prev, nowStamp) {
+    var sig = changeSig(item);
+    var changed = !!prev && prev.sig !== sig;
+    var status;
+    if (isClosed(closeAt(item), nowStamp)) status = "마감";
+    else if (!prev) status = "신규";
+    else if (changed) status = "변경";
+    else status = prev.status === "변경" ? "변경" : "신규"; // 신규·변경만 유지, 그 밖의 값(마감 후 연장 등)은 신규로
+    return { status: status, isNew: !prev, changed: changed, sig: sig };
+  }
+
+  function normalizeConfig(cfg) {
+    var base = DEFAULT_CONFIG;
+    cfg = cfg || {};
+    var out = {};
+    for (var k in base) out[k] = cfg[k] && cfg[k].length ? cfg[k] : base[k];
+    if (cfg.includeClasses) out.includeClasses = cfg.includeClasses; // 빈 배열도 그대로 존중
+    return out;
+  }
+
+  // ── 수집 실행 ─────────────────────────────────────────────
+  /*
+   * 표(table) 인터페이스 — 시트 탭 1개
+   *   header() -> string[]          setHeader(string[])
+   *   rows()   -> any[][] (헤더 제외)  update(i, values)  append(values[][])
+   * Apps Script 는 시트로, 테스트·로컬은 메모리 표(memTable)로 구현한다.
+   */
+  function memTable(header, rows) {
+    var h = (header || []).slice();
+    var r = (rows || []).map(function (x) { return x.slice(); });
+    return {
+      header: function () { return h; },
+      setHeader: function (x) { h = x.slice(); },
+      rows: function () { return r; },
+      update: function (i, v) { r[i] = v.slice(); },
+      append: function (vs) { for (var i = 0; i < vs.length; i++) r.push(vs[i].slice()); },
+    };
+  }
+
+  function ensureColumns(table, cols) {
+    var h = table.header().slice();
+    var changed = false;
+    for (var i = 0; i < cols.length; i++) if (h.indexOf(cols[i]) < 0) { h.push(cols[i]); changed = true; }
+    if (changed) table.setHeader(h);
+    return h;
+  }
+  function renameColumn(table, from, to) {
+    var h = table.header();
+    var i = h.indexOf(from);
+    if (i >= 0 && h.indexOf(to) < 0) { h = h.slice(); h[i] = to; table.setHeader(h); }
+  }
+  function indexBy(rows, col) {
+    var m = {};
+    for (var i = 0; i < rows.length; i++) { var k = String(rows[i][col] || ""); if (k) m[k] = i; }
+    return m;
+  }
+  function str(v) {
+    if (v === undefined || v === null) return "";
+    if (Object.prototype.toString.call(v) === "[object Date]") return fmtStamp(v);
+    return String(v);
+  }
+  /** 기존 행 위에 스크립트 컬럼만 덮어쓴다(사람 칸은 그대로) */
+  function overlay(existing, header, colNames, values) {
+    var row = existing ? existing.slice() : [];
+    while (row.length < header.length) row.push("");
+    for (var i = 0; i < colNames.length; i++) row[header.indexOf(colNames[i])] = values[i];
+    return row;
+  }
+  function upsert(table, keyFn, rowsToWrite, stats) {
+    var idx = {};
+    var rows = table.rows();
+    for (var i = 0; i < rows.length; i++) idx[keyFn(rows[i])] = i;
+    var appends = [];
+    for (var j = 0; j < rowsToWrite.length; j++) {
+      var k = keyFn(rowsToWrite[j]);
+      if (idx[k] !== undefined) {
+        if (rows[idx[k]].map(str).join("\u0001") !== rowsToWrite[j].map(str).join("\u0001")) { table.update(idx[k], rowsToWrite[j]); if (stats) stats.updated++; }
+      } else { idx[k] = -1; appends.push(rowsToWrite[j]); }
+    }
+    if (appends.length) table.append(appends);
+    if (stats) stats.appended += appends.length;
+  }
+
+  /**
+   * o = { http, key, config, from: Date, to: Date, now: Date,
+   *       tables: { list, detail, atch, excl, log } }
+   * → 실행 요약. 조회 오류가 있어도 받은 것까지는 기록한다(요약.errors 확인).
+   */
+  function runCollect(o) {
+    var cfg = normalizeConfig(o.config);
+    var nowStamp = fmtStamp(o.now);
+    var T = o.tables;
+    var windows = splitWindows(o.from, o.to);
+    var fetched = fetchAll(o.http, o.key, windows, cfg.queries);
+    var merged = mergeItems(fetched.raw);
+
+    var listCols = LIST_COLUMNS.map(function (c) { return c[0]; });
+    renameColumn(T.list, "수집상태", "공고상태"); // 2026-11-30 열 이름 변경 — 예전에 설치한 시트도 자동으로 바꾼다
+    var lh = ensureColumns(T.list, listCols.concat(HUMAN_COLUMNS));
+    var col = {}; for (var i = 0; i < lh.length; i++) col[lh[i]] = i;
+    var listRows = T.list.rows();
+    var listIdx = indexBy(listRows, col["공고번호"]);
+
+    var dh = T.detail.header().slice();
+    if (dh.indexOf("bidNtceNo") < 0) dh.unshift("bidNtceNo");
+    var detailRows = T.detail.rows();
+    var detailIdx = indexBy(detailRows, dh.indexOf("bidNtceNo"));
+    function detailRec(i) { var r = detailRows[i], rec = {}; for (var k = 0; k < dh.length; k++) rec[dh[k]] = str(r[k]); return rec; }
+
+    ensureColumns(T.atch, ATCH_COLUMNS);
+    ensureColumns(T.excl, EXCL_COLUMNS);
+
+    var s = { calls: fetched.calls, raw: fetched.raw.length, merged: merged.length, kept: 0, excluded: 0, isNew: 0, changed: 0, closed: 0, errors: fetched.errors.slice(), daily: [] };
+    var touched = {};
+    var listWrites = [], detailWrites = [], atchWrites = [], exclWrites = [];
+
+    for (var m = 0; m < merged.length; m++) {
+      var it = merged[m].item;
+      var verdict = classify(it, cfg);
+      if (!verdict.keep) { s.excluded++; exclWrites.push(exclRow(merged[m], verdict.reason, nowStamp)); continue; }
+      var li = listIdx[it.bidNtceNo];
+      var prevRow = li !== undefined ? listRows[li] : null;
+      // 처음 볼 때 이미 마감된 공고는 목록에 넣지 않고 「제외공고」로(볼 필요 없음). 목록에 있다가 마감된 공고는 기록 보존을 위해 남긴다
+      if (!prevRow && isClosed(closeAt(it), nowStamp)) {
+        s.excluded++;
+        s.closedOnArrival = (s.closedOnArrival || 0) + 1;
+        exclWrites.push(exclRow(merged[m], "이미 마감(" + closeAt(it).slice(0, 16) + ") — " + verdict.reason, nowStamp));
+        continue;
+      }
+      s.kept++;
+      var di = detailIdx[it.bidNtceNo];
+      var prevDetail = di !== undefined ? detailRec(di) : null;
+      var prev = prevRow ? { status: str(prevRow[col["공고상태"]]), sig: prevDetail ? changeSig(prevDetail) : "", firstSeen: str(prevRow[col["최초수집"]]) } : null;
+      var st = decideStatus(it, prev, nowStamp);
+      if (st.isNew) s.isNew++;
+      if (st.changed) s.changed++;
+
+      var basis, rfp;
+      // 첨부·기초금액은 새로 봤거나 바뀐 공고만 조회. 이미 마감된 공고는 건너뛴다(호출 수 절약 — Apps Script 6분 제한)
+      if ((st.isNew || st.changed || !prevDetail) && st.status !== "마감") {
+        var atts = fetchAttachments(o.http, o.key, it);
+        s.calls += atts.calls;
+        basis = fetchBasisAmount(o.http, o.key, it);
+        s.calls += 1;
+        rfp = pickRfp(atts.list);
+        atchWrites = atchWrites.concat(atchRows(atts.list, nowStamp));
+      } else if (prevRow) {
+        basis = { bssamt: prevDetail ? prevDetail.bssamt || "" : "", bssamtOpenDt: prevDetail ? prevDetail.bssamtOpenDt || "" : "" };
+        rfp = prevRow[col["RFP파일명"]] ? { fileName: str(prevRow[col["RFP파일명"]]), url: str(prevRow[col["RFP URL"]]) } : null;
+      } else {
+        basis = { bssamt: "", bssamtOpenDt: "" };
+        rfp = null;
+      }
+      var c = { item: it, status: st.status, reason: verdict.reason, queries: merged[m].queries, basis: basis, rfp: rfp, firstSeen: prev && prev.firstSeen ? prev.firstSeen : nowStamp, updatedAt: nowStamp };
+      var vals = listRow(c);
+      if (prevRow) {
+        // 최종갱신 외에 달라진 게 없으면 쓰지 않는다
+        var cmpNew = vals.slice(0, -1).map(str).join("\u0001");
+        var cmpOld = listCols.slice(0, -1).map(function (n) { return str(prevRow[col[n]]); }).join("\u0001");
+        if (cmpNew !== cmpOld) listWrites.push({ i: li, row: overlay(prevRow, lh, listCols, vals) });
+      } else {
+        listWrites.push({ i: -1, row: overlay(null, lh, listCols, vals) });
+      }
+      touched[it.bidNtceNo] = true;
+      // 날짜별 탭용: 이번 실행에서 새로 들어왔거나 바뀐, 마감 전 공고
+      if ((st.isNew || st.changed) && st.status !== "마감") s.daily.push(vals);
+      detailWrites.push(detailRow(dh, it, basis, nowStamp));
+    }
+
+    // 이번 조회에 안 걸린 기존 공고도 마감이 지나면 '마감'으로
+    for (var r = 0; r < listRows.length; r++) {
+      var no = str(listRows[r][col["공고번호"]]);
+      if (!no || touched[no]) continue;
+      var due = str(listRows[r][col["입찰마감"]]) || str(listRows[r][col["개찰일시"]]);
+      if (str(listRows[r][col["공고상태"]]) !== "마감" && isClosed(due, nowStamp)) {
+        var upd = listRows[r].slice();
+        upd[col["공고상태"]] = "마감";
+        upd[col["최종갱신"]] = nowStamp;
+        listWrites.push({ i: r, row: upd });
+        s.closed++;
+      }
+    }
+
+    // 쓰기
+    var appends = [];
+    for (var w = 0; w < listWrites.length; w++) {
+      if (listWrites[w].i >= 0) T.list.update(listWrites[w].i, listWrites[w].row);
+      else appends.push(listWrites[w].row);
+    }
+    if (appends.length) T.list.append(appends);
+
+    if (dh.length !== T.detail.header().length || dh.join() !== T.detail.header().join()) T.detail.setHeader(dh);
+    var dk = dh.indexOf("bidNtceNo");
+    upsert(T.detail, function (row) { return str(row[dk]); }, detailWrites);
+    upsert(T.atch, function (row) { return str(row[0]) + "|" + str(row[1]) + "|" + str(row[2]); }, atchWrites);
+    upsert(T.excl, function (row) { return str(row[0]); }, exclWrites);
+
+    var byCode = {};
+    s.errors.forEach(function (e) {
+      var g = (byCode[e.code] = byCode[e.code] || { msg: e.error, queries: [], n: 0 });
+      g.n++;
+      if (g.queries.indexOf(e.query) < 0) g.queries.push(e.query);
+    });
+    var errText = Object.keys(byCode).map(function (c) { return byCode[c].msg + " ×" + byCode[c].n + " (조회어: " + byCode[c].queries.join(", ") + ") → " + errorAction(c); }).join("\n");
+    s.errorText = errText;
+    ensureColumns(T.log, LOG_COLUMNS);
+    T.log.append([[nowStamp, windows.length ? windows[0].bgn + "~" + windows[windows.length - 1].end : "", s.calls, s.raw, s.merged, s.kept, s.excluded, s.isNew, s.changed, s.closed, errText]]);
+    s.windows = windows;
+    s.dailyHeader = listCols;
+    return s;
+  }
+
+  return {
+    memTable: memTable, runCollect: runCollect, errorAction: errorAction, ERROR_ACTIONS: ERROR_ACTIONS,
+    BASE: BASE, OP_LIST: OP_LIST, OP_ATCH: OP_ATCH, OP_BSIS: OP_BSIS,
+    DEFAULT_CONFIG: DEFAULT_CONFIG, LIST_COLUMNS: LIST_COLUMNS, HUMAN_COLUMNS: HUMAN_COLUMNS,
+    ATCH_COLUMNS: ATCH_COLUMNS, EXCL_COLUMNS: EXCL_COLUMNS, LOG_COLUMNS: LOG_COLUMNS,
+    fmtApi: fmtApi, fmtStamp: fmtStamp, splitWindows: splitWindows,
+    listUrl: listUrl, atchUrl: atchUrl, bsisUrl: bsisUrl, parseResponse: parseResponse,
+    fetchAll: fetchAll, mergeItems: mergeItems, classify: classify, normalizeConfig: normalizeConfig,
+    fetchAttachments: fetchAttachments, pickRfp: pickRfp, fetchBasisAmount: fetchBasisAmount,
+    listRow: listRow, atchRows: atchRows, exclRow: exclRow, detailRow: detailRow,
+    changeSig: changeSig, decideStatus: decideStatus, isClosed: isClosed, closeAt: closeAt, eorderUrl: eorderUrl,
+  };
+})();
+
+if (typeof module === "object" && module.exports) module.exports = BidCore;
