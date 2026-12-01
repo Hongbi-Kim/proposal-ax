@@ -34,7 +34,7 @@ export type ResultRow = {
 export const RESULTS: ResultRow[] = [
   { id: "R-2025-01", notified: "2025-07-11", title: "공공기관 신규 직원 AI 활용 교육 용역", agency: "○○공단", clientType: "중앙부처·공공기관", projectType: "교육 용역", scope: "집합 교육", outcome: "선정", tags: [] },
   { id: "R-2025-02", notified: "2025-09-02", title: "이러닝 플랫폼 고도화", agency: "○○진흥원", clientType: "지자체·진흥원·전담기관", projectType: "이러닝 플랫폼·콘텐츠 구축", scope: "플랫폼 구축", outcome: "탈락", tech: "71.5", pass: "85", tags: ["R1", "R3", "R6"], next: "요구사항 대응표 전수 대조" },
-  { id: "R-2025-03", notified: "2025-10-20", title: "2025 재학생 AI 역량강화 교육 용역(1차년도)", agency: "○○대학교 산학협력단", clientType: "대학", projectType: "교육 용역", scope: "집합 교육 · 프로젝트", outcome: "탈락", rank: "2", bidders: 3, tags: ["R1", "R2", "R4"], next: "학과별 맞춤 설계를 목차 단계에서 확정" },
+  { id: "R-2025-03", notified: "2025-10-20", title: "2025 재학생 AI 역량강화 교육 용역(1차년도)", agency: "○○대학교 산학협력단", clientType: "대학", projectType: "교육 용역", scope: "집합 교육", outcome: "탈락", rank: "2", bidders: 3, tags: ["R1", "R2", "R4"], next: "학과별 맞춤 설계를 목차 단계에서 확정" },
   { id: "R-2025-04", notified: "2025-12-05", title: "AI 바우처 공급기업", agency: "○○전담기관", clientType: "지자체·진흥원·전담기관", projectType: "AI 바우처 공급기업", scope: "컨설팅·자문", outcome: "탈락(선정 제외)", tags: ["R2", "R4", "R5"] },
 ];
 
