@@ -4,7 +4,7 @@ import { PageHeader } from "../components/ui";
 import { Stepper } from "../components/stepper";
 import { FB_STEPS, FB_GATES, TAGS, RESULTS, EVAL_ROWS, CARD, EDITS, LOOKUP } from "@/lib/demo/feedback";
 
-const SRC_TONE = { 카드: "amber", API: "blue", "Skill D": "violet", 자동: "gray" } as const;
+const SRC_TONE = { 채팅: "amber", API: "blue", "Skill D": "violet", 자동: "gray" } as const;
 function Src({ s }: { s: keyof typeof SRC_TONE }) {
   return <Pill tone={SRC_TONE[s]}>{s}</Pill>;
 }
@@ -20,22 +20,24 @@ export default async function Retro() {
   const mCount = EDITS.reduce<Record<string, number>>((a, e) => ({ ...a, [e.code]: (a[e.code] ?? 0) + 1 }), {});
   const hit = RESULTS.find((r) => r.id === "R-2025-03")!;
 
-  // 1. 결과 입력 카드 — 낙찰정보 API로 미리 채운 값을 확인만
+  // 1. 결과 입력 — 구글챗 카드 없이 Claude 채팅(B안). 낙찰정보 API(「낙찰결과」 탭) 값은 묻지 않고 확인만
   const s1 = (
     <section className="panel p-4 space-y-2 bg-stone-50">
-      <div className="muted text-[11px]">구글챗 · 결과 발표일 아침 → @서하늘 <Pill>MCP 연결 예정</Pill> (결과 입력 카드는 다른 담당자 제작 중)</div>
-      <div className="rounded border border-dashed border-sky-300 bg-sky-50 p-2 text-[12px] text-sky-900">
-        <b>카드를 보내기 전에</b> Skill D가 나라장터 <b>낙찰정보 API</b>로 먼저 조회: 참가 {CARD.api.bidders}개사 · 우리 개찰 {CARD.api.rank}위 · 낙찰자 {CARD.api.winner} · 우리 투찰 금액·낙찰 금액 → 성과 시트에 기록(금액은 T1이라 채팅에 표시하지 않음)
+      <div className="rounded border border-dashed border-stone-300 bg-white p-2 text-[12px] text-stone-700">
+        <b>① 결과 알림은 보류</b> — Skill은 먼저 말을 걸 수 없습니다. 지금은 서하늘이 결과를 알면 Claude에게 말합니다. 예정: 공고 수집 Apps Script가 「낙찰결과」에 결과가 생긴 날 공고 스페이스 📊 결과 스레드에 &quot;@서하늘 결과가 올라왔습니다&quot; 알림(금액·순위 없이).
       </div>
-      <Chat from="Claude (구글챗 카드)">
-        <div className="font-semibold">[{CARD.title}] 결과 발표일입니다</div>
-        <div className="mt-1">나라장터 조회 결과: 참가 {CARD.api.bidders}개사 · 우리 개찰 {CARD.api.rank}위 · 낙찰자 {CARD.api.winner}. <b>탈락으로 보입니다. 맞나요?</b></div>
-        <div className="mt-2 flex flex-wrap gap-1">{["선정", "탈락 ✓", "실격", "아직 미발표"].map((b) => <span key={b} className={`rounded border px-2 py-0.5 text-[12px] ${b.includes("✓") ? "border-[var(--accent)] bg-[var(--accent)] text-white" : "border-[var(--line)] bg-white"}`}>{b}</span>)}</div>
-        <div className="muted mt-1 text-[11px]">개찰 순위는 가격 순이라, 협상계약에서는 최종 결과와 다를 수 있어 사람이 확인합니다</div>
+      <Chat from="서하늘" side="right">2025 재학생 AI 역량강화 결과 나왔어</Chat>
+      <div className="rounded border border-dashed border-sky-300 bg-sky-50 p-2 text-[12px] text-sky-900">
+        Skill D가 공고 수집 시트 <b>「낙찰결과」</b> 탭(나라장터 낙찰정보 API, 매일 자동 조회)을 먼저 읽음: 참가 {CARD.api.bidders}개사 · 우리 개찰 {CARD.api.rank}위 · 낙찰자 {CARD.api.winner} · 우리 투찰 금액·낙찰 금액(금액은 T1이라 채팅에 표시하지 않고 시트에만)
+      </div>
+      <Chat from="Claude · 성과 환류 Skill">
+        <div className="mt-1">나라장터 조회 결과: 참가 {CARD.api.bidders}개사 · 우리 개찰 {CARD.api.rank}위 · 낙찰자 {CARD.api.winner}. <b>탈락으로 보입니다. 맞나요?</b> (선정 / 탈락 / 실격 / 아직 미발표)</div>
+        <div className="muted mt-1 text-[11px]">개찰 순위는 가격 순이라 협상계약에서는 최종 결과와 다를 수 있어 항상 서하늘 답이 우선입니다. 「낙찰결과」에 있는 순위·업체 수·금액은 다시 묻지 않습니다.</div>
       </Chat>
-      <Chat from="Claude (구글챗 카드)">평가 의견서를 받으셨으면 <span className="font-mono text-[12px]">04_회고</span> 폴더에 올려 주세요.</Chat>
+      <Chat from="서하늘" side="right">응 탈락</Chat>
+      <Chat from="Claude · 성과 환류 Skill">평가 의견서를 받으셨으면 <span className="font-mono text-[12px]">04_회고</span> 폴더에 올려 주세요.</Chat>
       <Chat from="서하늘" side="right">올렸어 (평가의견_대학교육용역.pdf)</Chat>
-      <div className="muted pt-1 text-[11px]">예전 카드는 순위·점수·참가 업체 수를 서하늘이 직접 입력했지만, 이제 API 값이라 확인만 합니다. 기술 점수는 API에 없어 결과통보·평가 의견서에서 읽습니다.</div>
+      <div className="muted pt-1 text-[11px]">팀 템플릿 C-7의 질문 4개를 구글챗 카드 대신 Claude 채팅에서 합니다(카드 버튼은 구글챗 앱 등록·관리자 허용이 필요하고, 태그 초안은 어차피 Skill이 평가 의견서를 읽어야 만들 수 있음). 아직 미발표면 기록하지 않고 &quot;결과가 나오면 다시 말씀해 주세요&quot;로 끝냅니다.</div>
     </section>
   );
 
@@ -48,9 +50,10 @@ export default async function Retro() {
           <thead><tr><th>평가 항목</th><th>의견(원문)</th><th>태그 초안</th><th>이유</th></tr></thead>
           <tbody>{card03.map((e) => <tr key={e.item}><td>{e.item}</td><td className="text-[12px]">“{e.comment}”</td><td><Tag t={e.tag} /></td><td className="muted text-[12px]">{e.why}</td></tr>)}</tbody>
         </table>
-        <div className="mt-2 flex gap-1"><span className="rounded border border-[var(--accent)] bg-[var(--accent)] px-2 py-0.5 text-[12px] text-white">맞음 ✓</span><span className="rounded border border-[var(--line)] bg-white px-2 py-0.5 text-[12px]">수정</span></div>
+        <div className="muted mt-2 text-[12px]">맞나요? 고칠 태그만 말씀해 주세요.</div>
       </Chat>
-      <Chat from="Claude (구글챗 카드)">이번 건에서 다음 제안에 꼭 반영할 것을 한 줄로 적어 주세요.<div className="mt-1"><span className="rounded border border-[var(--line)] bg-white px-2 py-0.5 text-[12px]">소회 남기기 (선택)</span></div><div className="muted mt-1 text-[11px]">한 줄 답은 next_action(다음 제안에 자동으로 들어감), 소회는 author_note(회고 때 사람이 읽음)</div></Chat>
+      <Chat from="서하늘" side="right">맞아</Chat>
+      <Chat from="Claude · 성과 환류 Skill">이번 건에서 다음 제안에 꼭 반영할 것을 한 줄로 적어 주세요. (남기고 싶은 소회가 있으면 따로 말씀해 주세요 — 선택)<div className="muted mt-1 text-[11px]">한 줄 답은 next_action(다음 제안에 자동으로 들어감), 소회는 author_note(회고 때 사람이 읽음) — 섞지 않음</div></Chat>
       <Chat from="서하늘" side="right">학과별 맞춤 설계를 목차 단계에서 확정</Chat>
       <details className="rounded border border-[var(--line)] bg-white p-2 text-[12px]">
         <summary className="cursor-pointer font-semibold">평가 의견 9줄 전체 태그 (초기 데이터 3건)</summary>
@@ -68,12 +71,12 @@ export default async function Retro() {
     <section className="panel p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-[15px] font-semibold">📊 05_성과문서 · 시트 1 「건별 결과」 <span className="muted text-[12px] font-normal">1행 = 1공고, No-go도 기록</span></h2>
-        <div className="flex flex-wrap items-center gap-1 text-[11px]"><span className="muted">채우는 곳:</span><Src s="카드" /><Src s="API" /><Src s="Skill D" /><Src s="자동" /></div>
+        <div className="flex flex-wrap items-center gap-1 text-[11px]"><span className="muted">채우는 곳:</span><Src s="채팅" /><Src s="API" /><Src s="Skill D" /><Src s="자동" /></div>
       </div>
       <div className="overflow-x-auto">
         <table className="grid text-[12px]">
           <thead>
-            <tr><th>result_id <Src s="자동" /></th><th>사업·발주처 <Src s="자동" /></th><th>고객·프로젝트 유형 <Src s="자동" /></th><th>outcome <Src s="카드" /></th><th>순위·업체 수 <Src s="API" /></th><th>기술·적격 점수 <Src s="Skill D" /></th><th>투찰·낙찰 금액·비율 <Src s="API" /></th><th>reason_tags <Src s="Skill D" /></th><th>next_action <Src s="카드" /></th></tr>
+            <tr><th>result_id <Src s="자동" /></th><th>사업·발주처 <Src s="자동" /></th><th>고객·프로젝트 유형 <Src s="자동" /></th><th>outcome <Src s="채팅" /></th><th>순위·업체 수 <Src s="API" /></th><th>기술·적격 점수 <Src s="Skill D" /></th><th>투찰·낙찰 금액·비율 <Src s="API" /></th><th>reason_tags <Src s="Skill D" /></th><th>next_action <Src s="채팅" /></th></tr>
           </thead>
           <tbody>
             {RESULTS.map((r) => (
@@ -93,7 +96,7 @@ export default async function Retro() {
         </table>
       </div>
       <ul className="muted space-y-0.5 text-[11px]">
-        <li>· <b>자동</b>: 공고 수집 시트(공고번호·공고명·기관·추정가격+부가세), 추천 테이블(분류 5종), 대표 Go/No-go 카드, ⑥ 초안 작성(고른 차별화·커리큘럼·강사·최종본 링크)</li>
+        <li>· <b>자동</b>: 공고 수집 시트(공고번호·공고명·기관·추정가격+부가세), 추천 테이블(분류 5종), 대표 Go/No-go(스페이스 ✅ 승인 스레드), ⑥ 초안 작성(고른 차별화·커리큘럼·강사·최종본 링크)</li>
         <li>· <b>API</b>: 낙찰정보 서비스 — 참가 업체 수·개찰 순위·우리 투찰 금액·낙찰 금액·낙찰자(우리 사업자번호로 행을 찾음)</li>
         <li>· 금액은 T1이라 화면·구글챗에는 값 대신 🔒 표시, 시트(서하늘·대표만)에만 기록 · <b>budget_krw</b> = 추정가격 + 부가세(면세 공고는 부가세 0)</li>
         <li>· 초기 4건은 결과통보·평가 의견에 금액·분류가 없어 빈칸이 있습니다(사람이 확인해 채움)</li>
@@ -115,7 +118,7 @@ export default async function Retro() {
           <thead><tr><th>AI 초안</th><th>수정본</th><th>사유</th></tr></thead>
           <tbody>{EDITS.map((e, i) => <tr key={i}><td className="text-red-800 line-through decoration-red-300">{e.before}</td><td className="text-emerald-800">{e.after}</td><td><span className="whitespace-nowrap rounded border border-[var(--line)] bg-white px-1 text-[11px]">{e.code} {e.codeName}</span></td></tr>)}</tbody>
         </table>
-        <div className="mt-2 flex gap-1"><span className="rounded border border-[var(--accent)] bg-[var(--accent)] px-2 py-0.5 text-[12px] text-white">맞음 ✓</span><span className="rounded border border-[var(--line)] bg-white px-2 py-0.5 text-[12px]">수정</span></div>
+        <div className="muted mt-2 text-[12px]">맞나요? 고칠 태그만 말씀해 주세요.</div>
       </Chat>
       <p className="muted text-[11px]">원문: 자료/05_작성참고 사업이해_AI초안.docx → 사업이해_수정본.hwpx (R-2025-03 제안서의 실제 변경). M1(수치 정정)은 건수와 관계없이 모두 기록, 나머지는 절당 최대 5건.</p>
     </section>
@@ -147,9 +150,9 @@ export default async function Retro() {
 
   return (
     <div className="max-w-6xl">
-      <PageHeader title="⑧ 회고·환류 (성과 환류 Skill)" desc="결과 발표 후 낙찰정보 API로 결과를 먼저 채우고, 서하늘은 카드에서 확인만 합니다. 평가 의견과 수정 내용을 태그로 05_성과문서 시트에 쌓고, 다음 공고의 Go/No-go·초안·승인에 다시 넣습니다." />
-      <WhereBar where="구글챗 결과 입력 카드 + Claude(성과 환류 Skill) + 05_성과문서 시트" who={viewer.name} note={isHaneul ? "결과 카드 · 태그 확인" : access.note ?? "열람"} />
-      <div className="mb-2 flex justify-end gap-1"><Pill>Skill 초안</Pill><Pill>MCP 연결 예정</Pill></div>
+      <PageHeader title="⑧ 회고·환류 (성과 환류 Skill)" desc="결과가 나오면 서하늘이 Claude 채팅에서 말합니다. Skill이 「낙찰결과」(낙찰정보 API) 값을 먼저 채우고 없는 것만 묻습니다. 평가 의견과 수정 내용을 태그로 05_성과문서 시트(팀 템플릿 C-1~C-8)에 쌓고, 다음 공고의 초안·승인에 다시 넣습니다." />
+      <WhereBar where="Claude 채팅(성과 환류 Skill) + 05_성과문서 시트" who={viewer.name} note={isHaneul ? "결과 · 태그 확인" : access.note ?? "열람"} />
+      <div className="mb-2 flex justify-end gap-1"><Pill>Skill v0.4</Pill></div>
       <Stepper labels={FB_STEPS} gates={FB_GATES} slides={[s1, s2, s3, s4, s5]} />
     </div>
   );

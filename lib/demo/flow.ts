@@ -23,22 +23,24 @@ export const DEMO_TODAY = "2026-10-19";
 // ─────────────────────────────────────────────────────────────
 
 export type MenuKey =
-  | "discover" | "decide" | "materials" | "agent" | "requests"
+  | "discover" | "decide" | "materials" | "agent" | "requests" | "requestlog"
   | "originals" | "draft" | "verify" | "retro";
 
 /** use = 사용, locked = 권한상 접근 불가, idle = 담당 업무 아님 */
 export type MenuState = { state: "use"; note?: string } | { state: "locked" | "idle"; reason: string };
 
-export const MENU: { key: MenuKey; href: string; label: string; group: string; where: string }[] = [
-  { key: "discover", href: "/discover", label: "① 공고 탐색·추천", group: "", where: "구글 시트(공고 수집, 매일 8~9시 자동) → Claude 채팅 · 공고 추천 Skill" },
+/** mine: 김홍비가 만든 Skill·MCP·수집기가 들어가는 메뉴(사이드바 형광펜) */
+export const MENU: { key: MenuKey; href: string; label: string; group: string; where: string; mine?: string }[] = [
+  { key: "discover", href: "/discover", label: "① 공고 탐색·추천", group: "", where: "구글 시트(공고 수집, 매일 8~9시 자동) → Claude 채팅 · 공고 추천 Skill", mine: "공고 수집 Apps Script (추천 Skill A는 문찬희)" },
   { key: "decide", href: "/decide", label: "② 참여 판단", group: "", where: "Claude 채팅 → 구글챗/이메일로 대표에게 전달" },
-  { key: "materials", href: "/materials", label: "③ 공동 자료 리스트", group: "", where: "구글 드라이브 문서(시트) — 위치 칸은 드라이브에 올라간 것만" },
-  { key: "agent", href: "/agent", label: "③ 로컬 Claude 갱신 루틴", group: "", where: "각자 PC의 Claude(사전 연동 폴더) → 공동 자료 리스트(드라이브)" },
-  { key: "requests", href: "/requests", label: "④ 자료 요청·취합", group: "", where: "Claude 채팅 · 자료 요청 Skill(C) → 구글챗(MCP 연결 예정) → 구글 드라이브 폴더" },
+  { key: "materials", href: "/materials", label: "③ 자료 목록", group: "", where: "구글 드라이브 문서(시트) — 위치 칸은 드라이브에 올라간 것만" },
+  { key: "agent", href: "/agent", label: "③ 로컬 Claude 갱신 루틴", group: "", where: "각자 PC의 Claude(사전 연동 폴더) → 자료 목록(드라이브)" },
+  { key: "requests", href: "/requests", label: "④ 자료 요청", group: "", where: "Claude 채팅 · 자료 요청 Skill(C) → 구글챗 공고 스페이스 📂 자료 요청 스레드(스페이스 MCP 개발 중)", mine: "자료 요청 Skill (material-request)" },
+  { key: "requestlog", href: "/requestlog", label: "④-2 요청 기록·취합", group: "", where: "구글 시트 03_공고별/[공고번호]/요청기록 (자료 요청 Skill이 만들고 고침) · Claude 채팅 \"자료 다 올라왔어?\"", mine: "자료 요청 Skill — 요청기록 시트 · 취합 확인 · 다시 알림" },
   { key: "originals", href: "/originals", label: "⑤ 원본 폴더", group: "", where: "구글 드라이브 권한 폴더" },
-  { key: "draft", href: "/draft", label: "⑥ 초안 작성", group: "", where: "Claude 채팅 · 작성 Skill" },
-  { key: "verify", href: "/verify", label: "⑦ 검수·승인", group: "", where: "Claude 채팅 · 검수 Skill → 구글챗(대표 승인 알림 + 드라이브 링크) → 승인본 드라이브 업로드" },
-  { key: "retro", href: "/retro", label: "⑧ 회고·환류", group: "", where: "구글 드라이브 회고 문서" },
+  { key: "draft", href: "/draft", label: "⑥ 초안 작성", group: "", where: "Claude 채팅 · 초안 작성 Skill + 한글 문서 도구(MCP) → 드라이브 초안·최종본 폴더", mine: "초안 작성 Skill (proposal-draft) + 한글 문서 도구 MCP (hwpx-mcp)" },
+  { key: "verify", href: "/verify", label: "⑦ 검수·승인", group: "", where: "Claude 채팅 · 초안 작성 Skill 출처 점검 → 구글챗 ✅ 승인 스레드(대표 승인 요청 + 드라이브 링크) → 승인본 드라이브 업로드", mine: "초안 작성 Skill의 출처 점검·대표 보고 + 성과 환류 Skill의 재발 검사" },
+  { key: "retro", href: "/retro", label: "⑧ 회고·환류", group: "", where: "Claude 채팅 · 성과 환류 Skill → 05_성과문서 시트(구글 드라이브)", mine: "성과 환류 Skill (performance-feedback)" },
 ];
 
 const NOT_MINE = "담당 업무가 아닙니다";
@@ -50,7 +52,8 @@ export const ACCESS: Record<PersonaName, Record<MenuKey, MenuState>> = {
     decide: { state: "use", note: "1차 검토·추림" },
     materials: { state: "use", note: "리스트 관리·검수" },
     agent: { state: "use", note: "내 구역 갱신 + 루틴 마지막 중복 제거" },
-    requests: { state: "use", note: "RFP 첨부 → 요청안 확인 → 발송·취합 확인" },
+    requests: { state: "use", note: "공고번호 → 요청안 확인 → 발송" },
+    requestlog: { state: "use", note: "요청기록 시트 · 취합 확인 · 다시 알림" },
     originals: { state: "use", note: "모든 권한 폴더 열람" },
     draft: { state: "use" },
     verify: { state: "use", note: "대조 리포트 확인" },
@@ -62,6 +65,7 @@ export const ACCESS: Record<PersonaName, Record<MenuKey, MenuState>> = {
     materials: { state: "use", note: "열람" },
     agent: { state: "idle", reason: `${NOT_MINE} — 대표 PC 자료는 공급 대상이 아닙니다` },
     requests: { state: "idle", reason: `${NOT_MINE} — 요청은 서하늘이 담당자에게 보냅니다` },
+    requestlog: { state: "use", note: "열람 — 자료 취합 현황" },
     originals: { state: "use", note: "모든 권한 폴더 열람" },
     draft: { state: "idle", reason: `${NOT_MINE} — 작성은 서하늘, 대표는 예외만 검토합니다` },
     verify: { state: "use", note: "예외만 검토·최종 승인" },
@@ -73,6 +77,7 @@ export const ACCESS: Record<PersonaName, Record<MenuKey, MenuState>> = {
     materials: { state: "use", note: "내 담당 항목 확인·수정" },
     agent: { state: "use", note: "내 PC의 Claude · 내 구역만 갱신" },
     requests: { state: "use", note: "받은 요청 승인" },
+    requestlog: { state: "use", note: "내 요청 상태 확인" },
     originals: { state: "use", note: "내 담당 폴더만" },
     draft: { state: "idle", reason: `${NOT_MINE} — 작성은 서하늘이 합니다` },
     verify: { state: "locked", reason: `${NO_AUTH} — 승인은 대표만 합니다` },
@@ -84,6 +89,7 @@ export const ACCESS: Record<PersonaName, Record<MenuKey, MenuState>> = {
     materials: { state: "use", note: "내 담당 항목 확인·수정" },
     agent: { state: "use", note: "내 PC의 Claude · 내 구역만 갱신" },
     requests: { state: "use", note: "받은 요청 승인 · 대외 발급" },
+    requestlog: { state: "use", note: "내 요청 상태 확인" },
     originals: { state: "use", note: "내 담당 폴더만" },
     draft: { state: "idle", reason: `${NOT_MINE} — 작성은 서하늘이 합니다` },
     verify: { state: "locked", reason: `${NO_AUTH} — 승인은 대표만 합니다` },
@@ -201,13 +207,17 @@ export const DECISIONS: Decision[] = [
 ];
 
 // ─────────────────────────────────────────────────────────────
-// ③ 공동 자료 리스트 (F4) — 항목명만, 상세 내용 없음
+// ③ 자료 목록 (F4) — 항목명만, 상세 내용 없음
 // ─────────────────────────────────────────────────────────────
 
-export type Sensitivity = "T1" | "T2" | "일반";
+/** 팀 보안 등급(01_자료정리문서 B-2): T1 제한 · T2 개인정보 · T3 사내 · T4 공개 */
+export type Sensitivity = "T1" | "T2" | "T3" | "T4";
 export type MaterialStatus = "Drive 업로드됨" | "로컬 PC에만 있음" | "미보유(발급 필요)" | "제안 사용 금지";
 export type Material = {
-  id: string; name: string; owner: PersonaName; usedFor: string; sensitivity: Sensitivity;
+  id: string;
+  /** 자료 목록 ID(01_자료정리문서 asset_id) — 구글챗 요청 메시지에 씀 */
+  assetId: string;
+  name: string; owner: PersonaName; usedFor: string; sensitivity: Sensitivity;
   status: MaterialStatus;
   /** 리스트의 위치 칸 — 드라이브에 올라간 것만. PC에만 있으면 빈칸(비공개) */
   location: string;
@@ -217,34 +227,34 @@ export type Material = {
 };
 
 export const MATERIALS: Material[] = [
-  { id: "M-01", name: "회사소개서 2025", owner: "서하늘", usedFor: "회사 개요·연혁·인원", sensitivity: "일반", status: "Drive 업로드됨", location: "02_자료/T3_제안서/회사소개서_2025.pdf", updated: "2026-10-15", note: "서하늘·오은재 PC 동일 파일 → 1건 통합" },
-  { id: "M-02", name: "수행실적 정리표", owner: "서하늘", usedFor: "유사 실적 목록", sensitivity: "일반", status: "Drive 업로드됨", location: "02_자료/T3_실적·인증/수행실적_정리_v3.xlsx", updated: "2026-10-15", note: "통신대기업B 기간이 실적증명서와 다름(충돌 C-01)" },
-  { id: "M-03", name: "실적증명서 — 통신대기업B", owner: "오은재", usedFor: "유사 실적 증빙", sensitivity: "T1", status: "로컬 PC에만 있음", location: "", pcPath: "오은재 PC/경영지원/증빙/통신대기업B_실적증명서.pdf", updated: "2026-10-18", note: "발급일 표기 없음 — 공고는 6개월 이내 발급 요구" },
-  { id: "M-04", name: "실적증명서 — 산업협회F", owner: "오은재", usedFor: "유사 실적 증빙", sensitivity: "T1", status: "Drive 업로드됨", location: "02_자료/T3_실적·인증/산업협회F_실적증명서.pdf", updated: "2026-10-18" },
-  { id: "M-05", name: "ISO 9001 인증서", owner: "오은재", usedFor: "회사 인증", sensitivity: "T1", status: "로컬 PC에만 있음", location: "", pcPath: "오은재 PC/경영지원/인증/ISO9001_인증서.pdf", updated: "2026-10-18", note: "유효기간 2026-05-14 만료 — '유효 인증 보유' 주장 금지" },
-  { id: "M-06", name: "벤처기업확인서", owner: "오은재", usedFor: "회사 인증", sensitivity: "T1", status: "로컬 PC에만 있음", location: "", pcPath: "오은재 PC/경영지원/인증/벤처기업확인서.pdf", updated: "2026-10-18" },
-  { id: "M-07", name: "기업부설연구소 인정서", owner: "오은재", usedFor: "회사 인증·연혁", sensitivity: "T1", status: "로컬 PC에만 있음", location: "", pcPath: "오은재 PC/경영지원/인증/기업부설연구소_인정서.pdf", updated: "2026-10-18", note: "연혁(2021.08)과 인정일(2022-08-17) 다름(충돌 C-03)" },
-  { id: "M-08", name: "상장 — AI교육경진대회 2024", owner: "오은재", usedFor: "수상 실적", sensitivity: "일반", status: "로컬 PC에만 있음", location: "", pcPath: "오은재 PC/경영지원/인증/상장_AI교육경진대회_2024.pdf", updated: "2026-10-18", note: "연혁은 '대상', 상장은 '최우수상(2위)'(충돌 C-04)" },
-  { id: "M-09", name: "4대보험 가입자 요약(2025-12)", owner: "오은재", usedFor: "임직원 수", sensitivity: "T1", status: "로컬 PC에만 있음", location: "", pcPath: "오은재 PC/경영지원/인사/4대보험_가입자_요약_2512.xlsx", updated: "2026-10-18" },
-  { id: "M-10", name: "재직자 AI 실무 과정 커리큘럼", owner: "문가람", usedFor: "교육 내용·시간", sensitivity: "일반", status: "로컬 PC에만 있음", location: "", pcPath: "문가람 PC/교육기획/커리큘럼/ (판본 3개)", updated: "2026-10-17", note: "판본 3개 → 1개 항목으로 통합, 최신판 확인 필요(충돌 C-06)" },
-  { id: "M-11", name: "강사 이력서 — 연서진", owner: "문가람", usedFor: "투입 인력", sensitivity: "T2", status: "Drive 업로드됨", location: "02_자료/T2_인사자료/연서진_이력서.pdf", updated: "2026-10-17" },
-  { id: "M-12", name: "강사 이력서 — 길태오", owner: "문가람", usedFor: "투입 인력", sensitivity: "T2", status: "Drive 업로드됨", location: "02_자료/T2_인사자료/이력서_길태오(2025).docx", updated: "2026-10-17", note: "외부 강의 연 10회 이내 제약" },
-  { id: "M-13", name: "강사 이력서 — 석다원", owner: "문가람", usedFor: "투입 인력", sensitivity: "T2", status: "로컬 PC에만 있음", location: "", pcPath: "문가람 PC/교육기획/인력/이력서_석다원.docx", updated: "2026-10-17", note: "투입 가능 여부 미확인" },
-  { id: "M-14", name: "강사 이력서 — 하예린", owner: "문가람", usedFor: "투입 인력", sensitivity: "T2", status: "로컬 PC에만 있음", location: "", pcPath: "문가람 PC/교육기획/인력/이력서_하예린_최종.hwpx", updated: "2026-10-17", note: "휴대전화·자택주소 포함 → 제안서 노출 금지" },
-  { id: "M-15", name: "강사 이력서 — 정다솔", owner: "문가람", usedFor: "투입 인력", sensitivity: "T2", status: "로컬 PC에만 있음", location: "", pcPath: "문가람 PC/교육기획/인력/이력서_정다솔.docx", updated: "2026-10-17", note: "학력 표기 2가지(충돌 C-07)" },
-  { id: "M-16", name: "지난 제안서 — 대학C 역량강화", owner: "서하늘", usedFor: "문체·구성 참고", sensitivity: "일반", status: "Drive 업로드됨", location: "02_자료/T3_제안서/", updated: "2026-10-15" },
-  { id: "M-17", name: "평가의견 3건", owner: "서하늘", usedFor: "회고·탈락 사유", sensitivity: "일반", status: "Drive 업로드됨", location: "04_회고/", updated: "2026-10-15" },
-  { id: "M-18", name: "신용평가등급 확인서", owner: "오은재", usedFor: "필수 제출 ⑨ · 정량 10점", sensitivity: "T1", status: "미보유(발급 필요)", location: "-", updated: "-" },
-  { id: "M-19", name: "사업자등록증·법인등기부등본", owner: "오은재", usedFor: "필수 제출 ⑤", sensitivity: "T1", status: "미보유(발급 필요)", location: "-", updated: "-" },
-  { id: "M-20", name: "국세·지방세 완납증명서", owner: "오은재", usedFor: "필수 제출 ⑥", sensitivity: "T1", status: "미보유(발급 필요)", location: "-", updated: "-" },
-  { id: "M-22", name: "인감증명서·사용인감계", owner: "오은재", usedFor: "입찰 등록", sensitivity: "일반", status: "미보유(발급 필요)", location: "-", updated: "-" },
-  { id: "M-23", name: "역량진단 문항·채점기준", owner: "문가람", usedFor: "교육 성과 측정", sensitivity: "일반", status: "로컬 PC에만 있음", location: "", pcPath: "문가람 PC/교육기획/진단/역량진단_문항_v2.docx", updated: "2026-10-17" },
-  { id: "M-21", name: "투자계약 주요조건 요약", owner: "권도윤", usedFor: "-", sensitivity: "T1", status: "제안 사용 금지", location: "대외비 — 리스트에 항목명만", updated: "2026-10-15", note: "대외비·공개 금지" },
+  { id: "M-01", assetId: "CO-001", name: "회사소개서 2025", owner: "서하늘", usedFor: "회사 개요·연혁·인원", sensitivity: "T4", status: "Drive 업로드됨", location: "02_자료/T3_제안서/회사소개서_2025.pdf", updated: "2026-10-15", note: "서하늘·오은재 PC 동일 파일 → 1건 통합" },
+  { id: "M-02", assetId: "CO-002", name: "수행실적 정리표", owner: "서하늘", usedFor: "유사 실적 목록", sensitivity: "T3", status: "Drive 업로드됨", location: "02_자료/T3_실적·인증/수행실적_정리_v3.xlsx", updated: "2026-10-15", note: "통신대기업B 기간이 실적증명서와 다름(충돌 C-01)" },
+  { id: "M-03", assetId: "PERF-001", name: "실적증명서 — 통신대기업B", owner: "오은재", usedFor: "유사 실적 증빙", sensitivity: "T3", status: "로컬 PC에만 있음", location: "", pcPath: "오은재 PC/경영지원/증빙/통신대기업B_실적증명서.pdf", updated: "2026-10-18", note: "발급일 표기 없음 — 공고는 6개월 이내 발급 요구" },
+  { id: "M-04", assetId: "PERF-002", name: "실적증명서 — 산업협회F", owner: "오은재", usedFor: "유사 실적 증빙", sensitivity: "T3", status: "Drive 업로드됨", location: "02_자료/T3_실적·인증/산업협회F_실적증명서.pdf", updated: "2026-10-18" },
+  { id: "M-05", assetId: "CERT-001", name: "ISO 9001 인증서", owner: "오은재", usedFor: "회사 인증", sensitivity: "T3", status: "로컬 PC에만 있음", location: "", pcPath: "오은재 PC/경영지원/인증/ISO9001_인증서.pdf", updated: "2026-10-18", note: "유효기간 2026-05-14 만료 — '유효 인증 보유' 주장 금지" },
+  { id: "M-06", assetId: "CERT-002", name: "벤처기업확인서", owner: "오은재", usedFor: "회사 인증", sensitivity: "T3", status: "로컬 PC에만 있음", location: "", pcPath: "오은재 PC/경영지원/인증/벤처기업확인서.pdf", updated: "2026-10-18" },
+  { id: "M-07", assetId: "CERT-003", name: "기업부설연구소 인정서", owner: "오은재", usedFor: "회사 인증·연혁", sensitivity: "T3", status: "로컬 PC에만 있음", location: "", pcPath: "오은재 PC/경영지원/인증/기업부설연구소_인정서.pdf", updated: "2026-10-18", note: "연혁(2021.08)과 인정일(2022-08-17) 다름(충돌 C-03)" },
+  { id: "M-08", assetId: "CERT-004", name: "상장 — AI교육경진대회 2024", owner: "오은재", usedFor: "수상 실적", sensitivity: "T3", status: "로컬 PC에만 있음", location: "", pcPath: "오은재 PC/경영지원/인증/상장_AI교육경진대회_2024.pdf", updated: "2026-10-18", note: "연혁은 '대상', 상장은 '최우수상(2위)'(충돌 C-04)" },
+  { id: "M-09", assetId: "HR-009", name: "4대보험 가입자 요약(2025-12)", owner: "오은재", usedFor: "임직원 수", sensitivity: "T2", status: "로컬 PC에만 있음", location: "", pcPath: "오은재 PC/경영지원/인사/4대보험_가입자_요약_2512.xlsx", updated: "2026-10-18" },
+  { id: "M-10", assetId: "CUR-003", name: "재직자 AI 실무 과정 커리큘럼", owner: "문가람", usedFor: "교육 내용·시간", sensitivity: "T3", status: "로컬 PC에만 있음", location: "", pcPath: "문가람 PC/교육기획/커리큘럼/ (판본 3개)", updated: "2026-10-17", note: "판본 3개 → 1개 항목으로 통합, 최신판 확인 필요(충돌 C-06)" },
+  { id: "M-11", assetId: "HR-007", name: "강사 이력서 — 연서진", owner: "문가람", usedFor: "투입 인력", sensitivity: "T2", status: "Drive 업로드됨", location: "02_자료/T2_인사자료/연서진_이력서.pdf", updated: "2026-10-17" },
+  { id: "M-12", assetId: "HR-001", name: "강사 이력서 — 길태오", owner: "문가람", usedFor: "투입 인력", sensitivity: "T2", status: "Drive 업로드됨", location: "02_자료/T2_인사자료/이력서_길태오(2025).docx", updated: "2026-10-17", note: "외부 강의 연 10회 이내 제약" },
+  { id: "M-13", assetId: "HR-003", name: "강사 이력서 — 석다원", owner: "문가람", usedFor: "투입 인력", sensitivity: "T2", status: "로컬 PC에만 있음", location: "", pcPath: "문가람 PC/교육기획/인력/이력서_석다원.docx", updated: "2026-10-17", note: "투입 가능 여부 미확인" },
+  { id: "M-14", assetId: "HR-004", name: "강사 이력서 — 하예린", owner: "문가람", usedFor: "투입 인력", sensitivity: "T2", status: "로컬 PC에만 있음", location: "", pcPath: "문가람 PC/교육기획/인력/이력서_하예린_최종.hwpx", updated: "2026-10-17", note: "휴대전화·자택주소 포함 → 제안서 노출 금지" },
+  { id: "M-15", assetId: "HR-002", name: "강사 이력서 — 정다솔", owner: "문가람", usedFor: "투입 인력", sensitivity: "T2", status: "로컬 PC에만 있음", location: "", pcPath: "문가람 PC/교육기획/인력/이력서_정다솔.docx", updated: "2026-10-17", note: "학력 표기 2가지(충돌 C-07)" },
+  { id: "M-16", assetId: "PROP-001", name: "지난 제안서 — 대학C 역량강화", owner: "서하늘", usedFor: "문체·구성 참고", sensitivity: "T3", status: "Drive 업로드됨", location: "02_자료/T3_제안서/", updated: "2026-10-15" },
+  { id: "M-17", assetId: "RES-005", name: "평가의견 3건", owner: "서하늘", usedFor: "회고·탈락 사유", sensitivity: "T3", status: "Drive 업로드됨", location: "04_회고/", updated: "2026-10-15" },
+  { id: "M-18", assetId: "CERT-005", name: "신용평가등급 확인서", owner: "오은재", usedFor: "필수 제출 ⑨ · 정량 10점", sensitivity: "T1", status: "미보유(발급 필요)", location: "-", updated: "-" },
+  { id: "M-19", assetId: "CO-003", name: "사업자등록증·법인등기부등본", owner: "오은재", usedFor: "필수 제출 ⑤", sensitivity: "T3", status: "미보유(발급 필요)", location: "-", updated: "-" },
+  { id: "M-20", assetId: "CO-004", name: "국세·지방세 완납증명서", owner: "오은재", usedFor: "필수 제출 ⑥", sensitivity: "T1", status: "미보유(발급 필요)", location: "-", updated: "-" },
+  { id: "M-22", assetId: "CO-005", name: "인감증명서·사용인감계", owner: "오은재", usedFor: "입찰 등록", sensitivity: "T1", status: "미보유(발급 필요)", location: "-", updated: "-" },
+  { id: "M-23", assetId: "CUR-004", name: "역량진단 문항·채점기준", owner: "문가람", usedFor: "교육 성과 측정", sensitivity: "T3", status: "로컬 PC에만 있음", location: "", pcPath: "문가람 PC/교육기획/진단/역량진단_문항_v2.docx", updated: "2026-10-17" },
+  { id: "M-21", assetId: "—", name: "투자계약 주요조건 요약", owner: "권도윤", usedFor: "-", sensitivity: "T1", status: "제안 사용 금지", location: "대외비 — 리스트에 항목명만", updated: "2026-10-15", note: "대외비·공개 금지" },
 ];
 
-/** T1은 담당자·서하늘·대표만, T2는 담당자·서하늘·대표만(임원·일반 분리). 일반은 전원 */
+/** T1·T2는 담당자·서하늘·대표만(B-3). T3 사내·T4 공개는 전원 */
 export function canSeeDetail(viewer: PersonaName, m: Material) {
-  if (m.sensitivity === "일반") return true;
+  if (m.sensitivity === "T3" || m.sensitivity === "T4") return true;
   return viewer === m.owner || viewer === "서하늘" || viewer === "권도윤";
 }
 
@@ -291,12 +301,12 @@ export type MaterialRequest = {
 };
 
 export const REQUESTS: MaterialRequest[] = [
-  { id: "R-01", to: "오은재", channel: "이메일", kind: "보유(재사용)", item: "실적증명서 — 산업협회F", fileHint: "산업협회F_실적증명서.pdf", sensitivity: "T1", sentAt: "2026-10-17", due: "2026-10-20", status: "승인·업로드 완료", log: "10-18 승인 → Drive/원본/오은재/ 업로드 → 리스트 갱신" },
-  { id: "R-02", to: "오은재", channel: "이메일(대외)", kind: "미보유(발급)", item: "실적증명서 재발급 — 통신대기업B (발급일 6개월 이내)", sensitivity: "T1", sentAt: "2026-10-17", due: "2026-10-24", status: "발급 진행 중", log: "발급 최대 1주 → 입찰일 역산 10-24까지. Calendar 일정 등록됨" },
+  { id: "R-01", to: "오은재", channel: "이메일", kind: "보유(재사용)", item: "실적증명서 — 산업협회F", fileHint: "산업협회F_실적증명서.pdf", sensitivity: "T3", sentAt: "2026-10-17", due: "2026-10-20", status: "승인·업로드 완료", log: "10-18 승인 → Drive/원본/오은재/ 업로드 → 리스트 갱신" },
+  { id: "R-02", to: "오은재", channel: "이메일(대외)", kind: "미보유(발급)", item: "실적증명서 재발급 — 통신대기업B (발급일 6개월 이내)", sensitivity: "T3", sentAt: "2026-10-17", due: "2026-10-24", status: "발급 진행 중", log: "발급 최대 1주 → 입찰일 역산 10-24까지. Calendar 일정 등록됨" },
   { id: "R-03", to: "오은재", channel: "이메일(대외)", kind: "미보유(발급)", item: "신용평가등급 확인서", sensitivity: "T1", sentAt: "2026-10-17", due: "2026-10-27", status: "발급 진행 중", log: "평가기관 신청 완료(오은재)" },
   { id: "R-04", to: "오은재", channel: "이메일", kind: "미보유(발급)", item: "사업자등록증·법인등기부등본·국세/지방세 완납증명서", sensitivity: "T1", sentAt: "2026-10-19", due: "2026-10-28", status: "요청 예정", log: "제출 직전 발급분 사용(발급일 조건)" },
-  { id: "R-05", to: "오은재", channel: "이메일", kind: "보유(재사용)", item: "4대보험 가입자 요약(2025-12)", fileHint: "4대보험_가입자_요약_2512.xlsx", sensitivity: "T1", sentAt: "2026-10-17", due: "2026-10-20", status: "회신 대기", log: "임직원 수 기준일 확인(C-08)과 함께 요청" },
-  { id: "R-06", to: "문가람", channel: "구글챗", kind: "보유(재사용)", item: "커리큘럼 최신판 확인", fileHint: "커리큘럼_최종_수정.xlsx 외 2개", sensitivity: "일반", sentAt: "2026-10-17", due: "2026-10-20", status: "회신 대기", log: "3개 판 중 최종판과 회차별 시간 확인 요청(C-06). 10-19 리마인드" },
+  { id: "R-05", to: "오은재", channel: "이메일", kind: "보유(재사용)", item: "4대보험 가입자 요약(2025-12)", fileHint: "4대보험_가입자_요약_2512.xlsx", sensitivity: "T2", sentAt: "2026-10-17", due: "2026-10-20", status: "회신 대기", log: "임직원 수 기준일 확인(C-08)과 함께 요청" },
+  { id: "R-06", to: "문가람", channel: "구글챗", kind: "보유(재사용)", item: "커리큘럼 최신판 확인", fileHint: "커리큘럼_최종_수정.xlsx 외 2개", sensitivity: "T3", sentAt: "2026-10-17", due: "2026-10-20", status: "회신 대기", log: "3개 판 중 최종판과 회차별 시간 확인 요청(C-06). 10-19 리마인드" },
   { id: "R-07", to: "문가람", channel: "구글챗", kind: "보유(재사용)", item: "강사 이력서 — 석다원·하예린 + 투입 가능 여부", fileHint: "이력서_석다원.docx, 이력서_하예린_최종.hwpx", sensitivity: "T2", sentAt: "2026-10-17", due: "2026-10-21", status: "회신 대기", log: "하예린 이력서는 개인정보 가린 판으로 업로드 요청" },
   { id: "R-08", to: "문가람", channel: "구글챗", kind: "보유(재사용)", item: "정다솔 학력 확인", sensitivity: "T2", sentAt: "2026-10-17", due: "2026-10-21", status: "승인·업로드 완료", log: "10-18 '산업공학 석사'로 회신 → 리스트 반영" },
 ];
@@ -319,21 +329,23 @@ export const SLACK_SAMPLE = {
 
 /** ⑤ 드라이브 폴더 — doc/자료리스트.md B-3 구조에 자료/ 폴더의 실제 파일을 배치. virtual = 자료/에 없는 시연용 파일 */
 export const DRIVE_FOLDERS: { path: string; owner: PersonaName | "공용"; members: string; files: string[]; grade?: string; virtual?: boolean; note?: string }[] = [
-  { path: "01_자료정리문서 (시트)", owner: "공용", members: "전원 열람 · 서하늘 편집 · 담당자는 본인 행", files: ["자료 목록", "담당자", "회사 현황", "실적 Master"], virtual: true, note: "시트 탭 — ③ 공동 자료 리스트 화면이 이 시트입니다" },
+  { path: "01_자료정리문서 (시트)", owner: "공용", members: "전원 열람 · 서하늘 편집 · 담당자는 본인 행", files: ["자료 목록", "담당자", "회사 현황", "실적 Master"], virtual: true, note: "시트 탭 — ③ 자료 목록 화면이 이 시트입니다" },
   { path: "02_자료/T1_증빙", owner: "오은재", grade: "T1", members: "경영지원팀(오은재) · 서하늘 · 대표", files: [], note: "신용평가등급 확인서·매출 서류 자리. 확인서는 발급 중이라 이 공고의 취합_T1로 먼저 들어옵니다. AI는 T1 원본을 읽지 않습니다" },
   { path: "02_자료/T2_인사자료", owner: "문가람", grade: "T2", members: "담당자 · 서하늘 · 대표", files: ["연서진_이력서.pdf", "이력서_길태오(2025).docx", "이력서_석다원.docx", "이력서_정다솔.docx", "이력서_하예린_최종.hwpx", "탁지안_강사프로필.hwpx", "표하람 이력서.hwpx", "변승호_이력서_투입후보.pdf", "4대보험_가입자_요약_2512.xlsx"], note: "AI는 이 공고 투입 후보만 읽고 연락처·주소는 쓰지 않습니다" },
   { path: "02_자료/T3_커리큘럼", owner: "공용", grade: "T3", members: "교육기획팀 · 서하늘 · 대표", files: ["커리큘럼(교육기획팀 전달).hwpx", "커리큘럼_최종.xlsx", "커리큘럼_최종_수정.xlsx"], note: "판본 3개 — 파일명의 '최종'으로 최신을 정하지 않습니다(문서 안 기준일 → 전달일 → 수정일)" },
   { path: "02_자료/T3_실적·인증", owner: "공용", grade: "T3", members: "경영지원팀 · 서하늘 · 대표", files: ["수행실적_정리_v3.xlsx", "산업협회F_실적증명서.pdf", "통신대기업B_실적증명서.pdf", "ISO9001_인증서.pdf", "벤처기업확인서.pdf", "기업부설연구소_인정서.pdf", "상장_AI교육경진대회_2024.pdf"] },
   { path: "02_자료/T3_제안서", owner: "서하늘", grade: "T3", members: "서하늘 · 대표", files: ["대학C_역량강화_제안서_최종.hwpx", "연구기관D_전문인력양성_제안서_최종_수정2.hwpx", "회사소개서_2025.pdf", "사업이해_AI초안.docx", "사업이해_수정본.hwpx"], note: "지난 제안서는 초안 작성 때 문체만 참고합니다(수치는 가져오지 않음)" },
   { path: "03_공고별/A-01/공고원문", owner: "공용", grade: "T4", members: "A-01 스페이스 멤버", files: ["입찰공고문(유의서 포함).hwp", "제안요청서.hwpx", "제출서식.hwp"] },
-  { path: "03_공고별/A-01/취합_T1", owner: "오은재", grade: "T1", members: "오은재 · 서하늘 · 대표", files: ["실적증명_통신대기업B_재발급.pdf", "국세·지방세_완납증명서.pdf", "사업자등록증·법인등기부등본.pdf"], virtual: true, note: "④ 요청으로 받은 자료(10-27 취합 확인 기준)" },
-  { path: "03_공고별/A-01/취합_T2", owner: "문가람", grade: "T2", members: "문가람 · 서하늘 · 대표", files: [], virtual: true, note: "추가 강사 이력서 3명 — 회신 대기(기한 10-28)" },
-  { path: "03_공고별/A-01/취합_T3", owner: "공용", grade: "T3", members: "A-01 스페이스 멤버", files: ["커리큘럼_리빙랩_30h.xlsx", "역량진단_문항_v2.docx", "인감증명서·사용인감계.pdf"], virtual: true, note: "④ 요청으로 받은 자료(10-27 취합 확인 기준)" },
+  { path: "03_공고별/A-01/요청기록_A-01 (시트)", owner: "공용", members: "A-01 스페이스 멤버 · Claude(자료 요청 Skill)가 만들고 고침", files: ["요약", "RFP 요구사항", "일정", "필요 자료", "요청 기록"], virtual: true, note: "시트 탭 — ④ 자료 요청 Skill이 공고마다 하나 만듭니다. 「RFP 요구사항」은 초안 작성 Skill이, 「일정」의 결과 발표 예정은 성과 환류 Skill이 읽습니다" },
+  { path: "03_공고별/A-01/취합_T1", owner: "오은재", grade: "T1", members: "오은재 · 서하늘 · 대표", files: ["국세·지방세_완납증명서.pdf", "인감증명서·사용인감계.pdf"], virtual: true, note: "④ 요청으로 받은 T1 자료(10-24 취합 확인 기준). 신용평가등급 확인서는 기한 지남 — 서하늘에게 알림" },
+  { path: "03_공고별/A-01/취합_T2", owner: "문가람", grade: "T2", members: "문가람 · 서하늘 · 대표", files: [], virtual: true, note: "강사 이력서 3명 — 하예린 이력서가 스페이스에 첨부돼 이 폴더에 다시 올려 달라고 요청함 · 외부 강사 후보 회신 대기(기한 10-29)" },
+  { path: "03_공고별/A-01/취합_T3", owner: "공용", grade: "T3", members: "A-01 스페이스 멤버", files: ["실적증명_통신대기업B_재발급.pdf", "사업자등록증·법인등기부등본.pdf", "커리큘럼_리빙랩_30h.xlsx", "역량진단_문항_v2.docx", "보증보험_견적.pdf"], virtual: true, note: "④ 요청으로 받은 T3 자료(10-24 기준). 보증보험은 증권이 아니라 견적서라 '확인 필요'" },
   { path: "03_공고별/A-01/초안·최종본", owner: "공용", members: "A-01 스페이스 멤버", files: ["A-01_제안서_초안.hwpx", "A-01_제안서_초안_대표보고_1027.hwpx"], virtual: true, note: "⑥ 초안 작성 Skill이 올리는 곳" },
+  { path: "05_성과문서 (시트)", owner: "서하늘", members: "서하늘 · 대표 (금액 열이 있어 T1)", files: ["건별 결과", "평가 의견", "수정 로그", "열 설명"], virtual: true, note: "시트 탭 — ⑧ 성과 환류 Skill만 씁니다(결과·No-go·평가 의견 태그·수정 로그)" },
   { path: "04_회고", owner: "서하늘", members: "서하늘 · 대표", files: ["평가의견_대학교육용역.pdf", "평가의견_바우처공급기업.pdf", "평가의견_이러닝플랫폼구축.pdf", "결과통보_01_선정_공공기관교육용역.txt", "결과통보_02_탈락_이러닝플랫폼구축.txt", "결과통보_03_탈락_대학교육용역.txt", "결과통보_04_탈락_바우처공급기업.txt"] },
 ];
 
-/** 드라이브 파일 → 공동 자료 리스트 행(M-xx). 위치 칸으로 바로 맞지 않는 파일만 적는다 */
+/** 드라이브 파일 → 자료 목록 행(M-xx). 위치 칸으로 바로 맞지 않는 파일만 적는다 */
 export const FILE_MATERIAL: Record<string, string> = {
   "대학C_역량강화_제안서_최종.hwpx": "M-16",
   "연구기관D_전문인력양성_제안서_최종_수정2.hwpx": "M-16",
@@ -358,6 +370,7 @@ export const FILE_MATERIAL: Record<string, string> = {
   "국세·지방세_완납증명서.pdf": "M-20",
   "사업자등록증·법인등기부등본.pdf": "M-19",
   "인감증명서·사용인감계.pdf": "M-22",
+  "보증보험_견적.pdf": "",
 };
 
 // ─────────────────────────────────────────────────────────────

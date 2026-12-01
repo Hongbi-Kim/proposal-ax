@@ -16,9 +16,10 @@ export default async function Materials() {
   const count = (s: string) => MATERIALS.filter((m) => m.status === s).length;
   return (
     <div className="max-w-6xl">
-      <PageHeader title="③ 공동 자료 리스트" desc="리스트에는 항목명·담당자·쓰는 곳·위치만 적습니다. 위치 칸에는 드라이브에 올라간 것만 적고, 담당자 PC에만 있는 자료는 경로를 적지 않습니다(비공개). 상세 내용과 원본은 Drive 권한 폴더에만 둡니다. 출처 없는 항목은 등록하지 않습니다." />
+      <PageHeader title="③ 자료 목록 (01_자료정리문서)" desc="팀 자료 원장입니다(Claude는 읽기만). 목록에는 항목명·담당자·쓰는 곳·위치만 적습니다. 위치 칸에는 드라이브에 올라간 것만 적고, 담당자 PC에만 있는 자료는 경로를 적지 않습니다(비공개). 상세 내용과 원본은 Drive 권한 폴더에만 둡니다. 출처 없는 항목은 등록하지 않습니다." />
       <WhereBar where={menu.where} who={viewer.name} note={access.note} />
 
+      <p className="muted mb-2 text-[12px]">등급(팀 기준): <b>T1</b> 제한(신용·재무·인감·완납) · <b>T2</b> 개인정보(이력서·재직·4대보험) · <b>T3</b> 사내(실적증명·인증 사본·커리큘럼·지난 제안서) · <b>T4</b> 공개(회사소개서·공고문). ID는 구글챗 요청 메시지에 쓰는 자료 목록 ID입니다.</p>
       <div className="mb-4 grid grid-cols-2 gap-2 md:grid-cols-4">
         {["Drive 업로드됨", "로컬 PC에만 있음", "미보유(발급 필요)", "제안 사용 금지"].map((s) => (
           <div key={s} className="panel p-3"><Pill>{s}</Pill><div className="mt-1 text-2xl font-semibold">{count(s)}</div></div>
@@ -31,13 +32,14 @@ export default async function Materials() {
           <span className="muted text-[12px]">{supplier ? `${me}님 담당 항목을 위에 표시합니다` : "각자 PC의 로컬 Claude가 자기 구역을 갱신하고, 서하늘 Claude가 루틴 마지막에 중복을 정리합니다"}</span>
         </div>
         <table className="grid">
-          <thead><tr><th>자료 이름</th><th>담당</th><th>쓰는 곳</th><th>민감도</th><th>상태</th><th>위치 (드라이브만 · 클릭하면 ⑤ 폴더)</th><th>비고</th></tr></thead>
+          <thead><tr><th>ID</th><th>자료 이름</th><th>담당</th><th>쓰는 곳</th><th>등급</th><th>상태</th><th>위치 (드라이브만 · 클릭하면 ⑤ 폴더)</th><th>비고</th></tr></thead>
           <tbody>
             {rows.map((m) => {
               const see = canSeeDetail(me, m);
               const mine = m.owner === me;
               return (
                 <tr key={m.id} id={m.id} className={`scroll-mt-4 target:bg-amber-100 ${mine && supplier ? "bg-sky-50/60" : ""}`}>
+                  <td className="font-mono text-[11px]">{m.assetId}</td>
                   <td className="font-medium">{m.name}{mine && supplier ? <span className="ml-1 text-[11px] text-sky-700">내 담당</span> : null}</td>
                   <td className="whitespace-nowrap">{m.owner}</td>
                   <td className="text-[12px]">{m.usedFor}</td>

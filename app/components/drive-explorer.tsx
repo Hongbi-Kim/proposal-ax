@@ -2,7 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-export type ExFile = { name: string; materialId?: string; virtual?: boolean };
+export type ExFile = { name: string; materialId?: string; virtual?: boolean;
+  /** 시트 탭: 미리보기 행(첫 행 = 제목)과 시연 화면 링크 */
+  sheet?: { rows?: string[][]; href?: string; hrefLabel?: string } };
 export type ExFolder = { path: string; members: string; grade?: string; canOpen: boolean; files: ExFile[]; note?: string };
 export type ExMaterial = { id: string; name: string; owner: string; sensitivity: string; status: string; usedFor: string; note?: string };
 
@@ -164,21 +166,32 @@ export function DriveExplorer({ folders, materials, offDrive, me }: { folders: E
                     <div className="muted font-mono text-[11px] break-all">{picked.folder.path}</div>
                     {mat ? (
                       <>
-                        <div className="mt-2 border-t border-[var(--line)] pt-2 font-semibold">자료 리스트 행 {mat.id}</div>
+                        <div className="mt-2 border-t border-[var(--line)] pt-2 font-semibold">자료 목록 행 {mat.id}</div>
                         <div>{mat.name}</div>
                         <div>담당 {mat.owner} · 민감도 {mat.sensitivity}</div>
                         <div>쓰는 곳: {mat.usedFor}</div>
                         {picked.folder.path.startsWith("03_공고별") && mat.status !== "Drive 업로드됨" ? <div className="text-sky-800">④ 요청으로 받아 이 공고 폴더에 올라온 파일</div> : null}
                         {mat.note ? <div className="text-amber-800">{mat.note}</div> : null}
-                        <a className="mt-1 inline-block text-[var(--accent)] hover:underline" href={`/materials#${mat.id}`}>③ 자료 리스트에서 보기 →</a>
+                        <a className="mt-1 inline-block text-[var(--accent)] hover:underline" href={`/materials#${mat.id}`}>③ 자료 목록에서 보기 →</a>
                       </>
+                    ) : picked.file.sheet ? (
+                      <div className="mt-2 border-t border-[var(--line)] pt-2">
+                        <div className="font-semibold">시트 탭</div>
+                        {picked.file.sheet.rows?.length ? (
+                          <table className="grid mt-1 text-[10px]">
+                            <thead><tr>{picked.file.sheet.rows[0].map((h) => <th key={h}>{h}</th>)}</tr></thead>
+                            <tbody>{picked.file.sheet.rows.slice(1).map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>)}</tbody>
+                          </table>
+                        ) : null}
+                        {picked.file.sheet.href ? <a className="mt-1 inline-block text-[var(--accent)] hover:underline" href={picked.file.sheet.href}>{picked.file.sheet.hrefLabel ?? "화면에서 보기 →"}</a> : null}
+                      </div>
                     ) : (
-                      <div className="muted mt-2">자료 리스트에 행이 없는 파일입니다(공고 원문·결과통보·산출물·시트 탭, 또는 리스트에 아직 등록하지 않은 이력서 등).</div>
+                      <div className="muted mt-2">자료 목록에 행이 없는 파일입니다(공고 원문·결과통보·산출물·시트 탭, 또는 리스트에 아직 등록하지 않은 이력서 등).</div>
                     )}
                     <div className="muted mt-2 border-t border-[var(--line)] pt-2 text-[11px]">{picked.file.virtual ? "시연용 가상 파일 — 자료/ 폴더에 없음" : "자료/ 폴더의 실제 파일을 이 위치에 배치"}</div>
                   </div>
                 ) : (
-                  <div className="muted">파일을 클릭하면 자료 리스트의 어느 행인지 보여 줍니다.<div className="mt-2">AI가 읽는 범위: T1은 원본을 읽지 않고 값만, T2는 투입 후보만, T3·T4는 읽음.</div></div>
+                  <div className="muted">파일을 클릭하면 자료 목록의 어느 행인지 보여 줍니다.<div className="mt-2">AI가 읽는 범위: T1은 원본을 읽지 않고 값만, T2는 투입 후보만, T3·T4는 읽음.</div></div>
                 )}
               </aside>
             </div>

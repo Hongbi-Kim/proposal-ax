@@ -137,7 +137,7 @@ export default async function Draft() {
           <div className="space-y-1">{DRAFT_BODY.map((b, i) => <BlockView key={i} b={b} />)}</div>
         </HwpPreview>
         <div className="muted mt-2 flex flex-wrap gap-3 text-[11px]">
-          <span><span className="rounded bg-yellow-50 px-1 text-yellow-900 ring-1 ring-yellow-200">💬 메모</span> 공동 자료 리스트 원본(한글 메모로 달림)</span>
+          <span><span className="rounded bg-yellow-50 px-1 text-yellow-900 ring-1 ring-yellow-200">💬 메모</span> 자료 목록 원본(한글 메모로 달림)</span>
           <span><span className="rounded bg-amber-50 px-1 text-amber-800">[미확보]</span> 근거가 없어 쓰지 않음</span>
           <span><span className="rounded bg-sky-50 px-1 text-sky-800">[건너뜀]</span> 요청했지만 아직 못 받음 — 오면 채움</span>
           <span>【사람 작성】 사람 몫</span>
@@ -163,19 +163,25 @@ export default async function Draft() {
 
   const s5 = (
     <section className="panel p-4 space-y-2 bg-stone-50">
-      <Chat from="Claude · 초안 작성 Skill">출처 점검: 출처 없는 수치 <b>0건</b> · [미확보] {missing}곳 · [건너뜀] {skips}곳 · 사람 작성 2곳이 남아 있습니다. <a className="text-[var(--accent)]" href="/verify">⑦ 출처 대조 보기 →</a></Chat>
+      <Chat from="Claude · 초안 작성 Skill">출처 점검: 출처 없는 수치 <b>0건</b> · [미확보] {missing}곳 · [건너뜀] {skips}곳 · 사람 작성 2곳이 남아 있습니다. <a className="text-[var(--accent)]" href="/verify">⑦ 출처 대조 보기 →</a>
+        <div className="mt-1">재발 검사(같은 유형 R-2025-03 탈락 R1·R2·R4 + 항상 R3): R1 통과 · R2 예외(차별화 절은 사람 작성) · R4 예외(지역 연계 미반영) · R3 예외(안전관리·결과 공유회 미대응). 예외 3건은 대표 보고에 넣겠습니다.</div></Chat>
       <Chat from="Claude · 초안 작성 Skill">구글 드라이브에 업로드할까요?</Chat>
       <Chat from="서하늘" side="right">그래</Chat>
       <Chat from="Claude · 초안 작성 Skill">업로드했습니다: <span className="font-mono text-[12px]">📁 {UPLOAD_FOLDER}/{DRAFT_FILE}</span></Chat>
       <Chat from="Claude · 초안 작성 Skill">대표님께 보낼까요?</Chat>
       <Chat from="서하늘" side="right">그래</Chat>
       <Chat from="Claude · 초안 작성 Skill">
-        보고용 사본을 같은 폴더에 올리고 구글챗으로 보냈습니다 <Pill>MCP 연결 예정</Pill>
-        <div className="mt-1 rounded border border-[var(--line)] bg-white p-2 text-[12px]">
-          대표님 승인 건이 있습니다. 리빙랩 프로젝트 운영 제안서 초안입니다. 🔗 <span className="font-mono">{UPLOAD_FOLDER}/{CEO_FILE}</span><br />
-          전부 보실 필요 없이 예외만 봐 주세요: [건너뜀] 신용평가등급·추가 강사 · [미확보] 리빙랩 직접 실적 · 사람 작성 2곳 · 발주처 특성(천안시 연계) 미반영<br />📌 같은 유형 과거 탈락(2025-10, 2위) 사유 R1·R2·R4 대응 현황은 ⑦ 재발 검사 참고
-          <div className="muted mt-1 text-[11px]">T1 값(신용등급 등)은 메시지에 쓰지 않습니다</div>
+        보고용 사본을 같은 폴더에 올리고, 공고 스페이스의 ✅ 승인 스레드에 대표님을 @멘션해 보냈습니다 <Pill>구글챗 스페이스 MCP — 개발 중</Pill>
+        <div className="mt-1 rounded border border-[var(--line)] bg-white p-2 text-[12px] whitespace-pre-wrap">{`✅ 초안 승인 요청
+@권도윤 대표님, [A-01] 제안서 초안 승인 요청드립니다. 서하늘 검토 완료.
+- 파일: ${UPLOAD_FOLDER}/${CEO_FILE}
+- 숫자·실적 대조 결과: 출처 없는 수치 0건 · 확인 필요 ${missing + skips + 2}건 ([미확보] ${missing} · [건너뜀] ${skips} · 사람 작성 2)
+- 과거 같은 유형 탈락 사유와 이번 대응: 2025-10 대학 교육 용역 탈락(R1·R2·R4) → R1 통과 · R2 예외 · R4 예외, 요구사항(R3) 2건 미대응
+- 전부 보실 필요 없이 아래만 봐 주세요: 발주처 특성(천안시 연계) 미반영 · 요구사항 미대응 2건(안전관리·결과 공유회) · 신용평가등급·추가 강사 미수령 · 리빙랩 직접 실적 없음`}
+          <div className="mt-2 flex gap-1"><span className="rounded border border-[var(--line)] bg-stone-50 px-2 py-0.5 text-[11px]">승인 (피드백 입력)</span><span className="rounded border border-[var(--line)] bg-stone-50 px-2 py-0.5 text-[11px]">반려</span></div>
+          <div className="muted mt-1 text-[11px]">T1 값(신용등급 등)은 메시지에 쓰지 않습니다 · 도구가 없거나 실패하면 &quot;보냈습니다&quot; 대신 복사용 문안을 줍니다</div>
         </div>
+        <div className="mt-1">대표님 답(승인·반려·피드백)이 오면 &quot;대표님 피드백 왔어&quot;라고 말씀해 주세요. 확인 포인트로 정리해 고치겠습니다.</div>
       </Chat>
       <div className="muted pt-1 text-[11px]">드라이브 위치: root / 03_공고별 / [공고번호] / 초안·최종본 — 폴더가 없으면 Claude가 만들지 않고 사람에게 요청합니다(권한은 사람이 정함)</div>
     </section>

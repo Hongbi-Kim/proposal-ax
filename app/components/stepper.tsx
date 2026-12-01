@@ -45,7 +45,6 @@ export function Stepper({ labels, gates = [], slides }: { labels: string[]; gate
         {nav}
       </div>
       <div role="tabpanel">{slides[i]}</div>
-      <div className="mt-4 flex justify-end">{nav}</div>
     </div>
   );
 }

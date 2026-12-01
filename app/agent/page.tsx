@@ -12,20 +12,20 @@ export default async function LocalClaude() {
   const pcOnly = mine.filter((m) => m.status === "로컬 PC에만 있음").length;
   return (
     <div className="max-w-5xl">
-      <PageHeader title="③ 로컬 Claude 갱신 루틴" desc="별도 프로그램이 아니라 각자 PC에서 쓰는 Claude입니다. 담당자가 미리 연동해 둔 폴더만 읽고, 공동 자료 리스트의 '내 구역'만 갱신합니다. 중복 제거는 루틴 마지막에 서하늘 Claude가 합니다." />
+      <PageHeader title="③ 로컬 Claude 갱신 루틴" desc="별도 프로그램이 아니라 각자 PC에서 쓰는 Claude입니다. 담당자가 미리 연동해 둔 폴더만 읽고, 자료 목록의 '내 구역'만 갱신합니다. 중복 제거는 루틴 마지막에 서하늘 Claude가 합니다." />
       <WhereBar where={menu.where} who={viewer.name} note={access.note} />
 
       <section className="panel p-4 mb-4">
         <h2 className="text-[15px] font-semibold mb-2">사전 연동한 폴더 (담당자가 Claude에 미리 연결)</h2>
         <div className="flex flex-wrap gap-1">{a.folders.map((f) => <span key={f} className="rounded border border-[var(--line)] bg-stone-50 px-1.5 py-0.5 font-mono text-[11px]">📂 {f}</span>)}</div>
-        <p className="muted mt-2 text-[12px]">연동하지 않은 폴더는 읽지 않습니다. 필요한 자료가 다른 폴더에 있으면 그때 연결합니다. 연동이 싫으면 공동 자료 리스트에 직접 적어도 됩니다.</p>
+        <p className="muted mt-2 text-[12px]">연동하지 않은 폴더는 읽지 않습니다. 필요한 자료가 다른 폴더에 있으면 그때 연결합니다. 연동이 싫으면 자료 목록에 직접 적어도 됩니다.</p>
       </section>
 
       <section className="panel p-4 mb-4 space-y-2 bg-stone-50">
         <div className="muted text-[11px]">{me}님 PC의 Claude · 갱신 루틴 ({a.schedule}) — 주기 실행 방식(Cron 등)은 팀 계정 기능 확인 전 [미확인]</div>
-        <Chat from={me} side="right">자료 리스트 내 구역 갱신해 줘</Chat>
+        <Chat from={me} side="right">자료 목록 내 구역 갱신해 줘</Chat>
         <Chat from={`Claude (${me} PC)`}>
-          연동된 폴더 {a.folders.length}곳에서 파일 {a.found}개를 확인했고, 지난 갱신 이후 새 파일은 {a.newSince}개입니다. 공동 자료 리스트의 <b>{me} 구역</b>만 고쳤습니다.
+          연동된 폴더 {a.folders.length}곳에서 파일 {a.found}개를 확인했고, 지난 갱신 이후 새 파일은 {a.newSince}개입니다. 자료 목록의 <b>{me} 구역</b>만 고쳤습니다.
           <ul className="mt-1 list-disc pl-5 text-[12px]">
             <li>리스트에는 <b>자료 이름·담당자·민감도</b>만 적었습니다. 파일 내용·금액·개인정보는 적지 않습니다.</li>
             <li>위치 칸에는 <b>드라이브에 올라간 것만</b> 적었습니다. PC에만 있는 {pcOnly}건은 경로를 적지 않고 &apos;담당자 PC에만 있음&apos;으로 두었습니다.</li>
@@ -36,7 +36,7 @@ export default async function LocalClaude() {
             <div className="muted pt-2 text-[11px]">루틴 마지막 단계 — 서하늘 Claude만 실행</div>
             <Chat from="서하늘" side="right">전체 리스트 중복 정리해 줘</Chat>
             <Chat from="Claude (서하늘 PC)">
-              구역별 갱신이 끝난 리스트를 검수했습니다. 같은 파일 통합 1건, 판본 묶음 1건, 출처 없는 항목 등록 보류 1건입니다. 자세한 기록은 ③ 공동 자료 리스트 아래에 있습니다.
+              구역별 갱신이 끝난 리스트를 검수했습니다. 같은 파일 통합 1건, 판본 묶음 1건, 출처 없는 항목 등록 보류 1건입니다. 자세한 기록은 ③ 자료 목록 아래에 있습니다.
               <div className="muted mt-1 text-[12px]">여러 사람이 동시에 고치지 않도록 각자는 자기 구역만, 전체 정리는 서하늘 Claude 한 곳에서만 합니다.</div>
             </Chat>
           </>

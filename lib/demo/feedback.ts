@@ -3,7 +3,7 @@
 // 낙찰정보 API 값(낙찰자·투찰 금액)은 시연용 가짜. 금액은 T1이라 화면·채팅에 값을 보이지 않는다.
 
 export const FB_STEPS = [
-  "1. 결과 입력 카드",
+  "1. 결과 입력 (Claude 채팅)",
   "2. 평가 의견 태깅",
   "3. 성과 시트",
   "4. 수정 로그",
@@ -51,7 +51,7 @@ export const EVAL_ROWS: { id: string; item: string; comment: string; tag: string
   { id: "R-2025-04", item: "수요기업 적합성", comment: "수요기업 맞춤 방안이 일반적임", tag: "R4", why: "수요기업(발주처 대상) 맞춤 부족" },
 ];
 
-/** 1. 결과 입력 카드 — R-2025-03을 이 흐름으로 입력했다면 */
+/** 1. 결과 입력(Claude 채팅) — R-2025-03을 이 흐름으로 입력했다면 */
 export const CARD = {
   resultId: "R-2025-03",
   noticeId: "R25BK0(가상)",

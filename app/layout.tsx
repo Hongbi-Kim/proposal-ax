@@ -42,7 +42,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                     return (
                       <a key={m.key} href={m.href} title={off ? a.reason : a.note ?? ""}
                         className={`flex items-center justify-between rounded px-2 py-1.5 ${off ? "text-stone-300 hover:bg-stone-50" : "hover:bg-stone-100"}`}>
-                        <span>{m.label}</span>
+                        <span className={m.mine ? "rounded-sm bg-yellow-200 px-1 -mx-1 text-stone-900 ring-1 ring-yellow-300" : ""} title={m.mine ? `🖍 김홍비 담당: ${m.mine}` : undefined}>{m.label}</span>
                         {off ? <span aria-label={a.state === "locked" ? "접근 불가" : "담당 아님"} className="text-[10px]">{a.state === "locked" ? "🔒" : "–"}</span> : null}
                       </a>
                     );
@@ -52,6 +52,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             </nav>
 
             <div className="mt-4 space-y-1 border-t border-[var(--line)] pt-3 text-[11px] muted">
+              <div><span aria-hidden className="inline-block h-3 w-4 rounded-sm bg-yellow-200 align-middle ring-1 ring-yellow-300" /> 김홍비 담당 Skill·MCP가 들어가는 화면</div>
               <div>회색 – 담당 업무 아님</div>
               <div>회색 🔒 접근 권한 없음</div>
             </div>

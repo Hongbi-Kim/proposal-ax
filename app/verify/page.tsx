@@ -16,9 +16,9 @@ export default async function Verify() {
 
   const approval = (
     <section className="panel p-4 mb-4 space-y-2 bg-stone-50">
-      <div className="muted text-[11px]">구글챗 · Claude → 권도윤 <Pill>MCP 연결 예정</Pill></div>
+      <div className="muted text-[11px]">구글챗 · 공고 스페이스 [A-01] › ✅ 승인 스레드 · Claude → @권도윤 <Pill>구글챗 스페이스 MCP — 개발 중</Pill></div>
       <Chat from="Claude (구글챗)">
-        <div className="font-semibold">대표님 승인 건이 있습니다</div>
+        <div className="font-semibold">✅ 초안 승인 요청 — @권도윤 대표님</div>
         <div className="mt-1">A-01 리빙랩 프로젝트 초안 v1 · <span className="font-mono text-[12px] text-[var(--accent)]">🔗 {DRIVE_LINK}</span></div>
         <div className="mt-1">출처 대조: 출처 없는 수치 <b>{unsourced}건</b>(통과). 전부 보실 필요 없이 아래 예외 {EXCEPTIONS.length}건만 봐 주세요.</div>
         <ol className="mt-1 list-decimal pl-5 text-[13px]">{EXCEPTIONS.map((e) => <li key={e.id}>{e.text} <span className="muted">(담당 {e.who})</span></li>)}</ol>
@@ -70,7 +70,7 @@ export default async function Verify() {
 
       {!isCeo ? (
         <>
-          <h2 className="mb-2 text-[15px] font-semibold">대표 승인 (구글챗)</h2>
+          <h2 className="mb-2 text-[15px] font-semibold">대표 승인 (구글챗 공고 스페이스 ✅ 승인 스레드)</h2>
           {approval}
         </>
       ) : null}
