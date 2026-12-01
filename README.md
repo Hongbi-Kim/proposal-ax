@@ -15,9 +15,11 @@
 | # | 산출물 | 형태 | 상태 | 문서 |
 |---|---|---|---|---|
 | ① | **공고 수집** (F1) | Apps Script + 구글 시트 — 나라장터 입찰공고·낙찰정보 API | ✅ 운영 중 · 매일 오전 8~9시 자동 수집 · 12/01 사업금액 열·「낙찰결과」 탭 추가 [검증] | [bid-collector/README.md](bid-collector/README.md) |
-| ② | **필요 자료 원문 요청·취합** (F3, Skill C) | Claude Skill `material-request` | ✅ Skill 완성·패키징 · 구글챗 발송은 MCP 연결 전(복사용 문안) | [skills/README_자료요청.md](skills/README_자료요청.md) |
-| ③ | **HWPX 제안서 작성** (F5) | Claude Skill `proposal-draft` + 로컬 MCP `hwpx-mcp` | ⚠️ 1차 구현 · Claude Desktop 0~5단계 완주와 Windows 한글 실시간 방식은 실제 환경 확인 전 | [skills/README_제안서작성.md](skills/README_제안서작성.md) |
-| ④ | **성과 환류** (F7, Skill D) | Claude Skill `performance-feedback` + 구글 시트 `05_성과문서` | ⚠️ 1차 작성·패키징(12/01) · 시트 양식 포함 · Claude Desktop 실사용 확인 전, 결과 입력 카드(구글챗)는 다른 담당자 제작 중 | [skills/README_성과환류.md](skills/README_성과환류.md) |
+| ② | **필요 자료 원문 요청·취합** (F3, Skill C) | Claude Skill `material-request` | ✅ Skill 완성·패키징 · 구글챗 발송은 MCP 연결 전(복사용 문안) | [proposal-plugin · docs/자료요청.md](https://github.com/Hongbi-Kim/proposal-plugin/blob/master/docs/자료요청.md) |
+| ③ | **HWPX 제안서 작성** (F5) | Claude Skill `proposal-draft` + 로컬 MCP `hwpx-mcp` | ⚠️ 1차 구현 · Claude Desktop 0~5단계 완주와 Windows 한글 실시간 방식은 실제 환경 확인 전 | [proposal-plugin · docs/제안서작성.md](https://github.com/Hongbi-Kim/proposal-plugin/blob/master/docs/제안서작성.md) |
+| ④ | **성과 환류** (F7, Skill D) | Claude Skill `performance-feedback` + 구글 시트 `05_성과문서` | ⚠️ 1차 작성·패키징(12/01) · 시트 양식 포함 · Claude Desktop 실사용 확인 전, 결과 입력 카드(구글챗)는 다른 담당자 제작 중 | [proposal-plugin · docs/성과환류.md](https://github.com/Hongbi-Kim/proposal-plugin/blob/master/docs/성과환류.md) |
+
+**Skill 3개와 한글 문서 도구(MCP)는 별도 레포 [proposal-plugin](https://github.com/Hongbi-Kim/proposal-plugin)로 옮겼습니다(12/01, v0.1.0).** 설치 파일(`.skill`)은 그 레포의 Releases에서 받습니다. 이 레포에는 공고 수집(①)·흐름 시연 사이트·과제 문서가 남습니다.
 
 **12/01까지 정한 것**
 - 드라이브 폴더: `02_자료/T1_증빙·T2_인사자료·T3_*` · `03_공고별/[공고번호]/공고원문·취합_T1·취합_T2·취합_T3·초안·최종본` · `04_회고` · `05_성과문서` — 받은 자료는 등급별 취합 폴더, 초안은 `초안·최종본`
@@ -88,7 +90,7 @@
 | 구글챗(스페이스) 연동 | 연결 | 요청·승인 발송, 승인 건·피드백 전달 | Google Chat 스페이스 + MCP [미팅·11/30 확정] |
 | Drive 연동 | 연결 | **단일 소스(리스트·요청 문서·회고) 읽기·쓰기** + 원본 참조 | Google Drive 커넥터 [검증·가능] |
 | **공동 자료 리스트** (Drive) | 데이터 | 자료이름·담당자·필요항목·출처 — 상세 내용 X [미팅] | Drive 문서 |
-| HWP/HWPX 읽기·쓰기 | 유틸 | RFP·서식 읽기, 제안서 HWPX 만들기·고치기 | 읽기: Skill 내장 `read_hwp.py` · 쓰기: 로컬 MCP `hwpx-mcp`(오픈소스 python-hwpx 엔진 재사용, 원래 MCP 서버는 보안 검토 후 미사용) [검증] |
+| HWP/HWPX 읽기·쓰기 | 유틸 | RFP·서식 읽기, 제안서 HWPX 만들기·고치기 | 읽기: Skill 내장 `read_hwp.py` · 쓰기: 로컬 MCP `hwpx-mcp` — 둘 다 [proposal-plugin](https://github.com/Hongbi-Kim/proposal-plugin) 레포(오픈소스 python-hwpx 엔진 재사용, 원래 MCP 서버는 보안 검토 후 미사용) [검증] |
 
 ### 3-2. 데이터 계층
 

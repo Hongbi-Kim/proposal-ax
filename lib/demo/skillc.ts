@@ -1,5 +1,5 @@
 // Skill C(필요 자료 추출 → 담당자별 요청 → 취합 확인) 시연 데이터 — 대표 공고 A-01.
-// 근거 위치(s:p)는 skills/material-request/scripts/read_hwp.py 로 예시 공고 원문을 실제로 읽은 결과다.
+// 근거 위치(s:p)는 material-request Skill의 scripts/read_hwp.py(https://github.com/Hongbi-Kim/proposal-plugin)로 예시 공고 원문을 실제로 읽은 결과다.
 // 담당자·위치는 ③ 공동 자료 리스트(MATERIALS)를 그대로 읽는다 — 같은 리스트다.
 import { MATERIALS, type Material, type PersonaName, type Sensitivity } from "./flow";
 
