@@ -1,10 +1,11 @@
 import { menuAccess } from "../viewer";
 import { Chat, Gate, Pill, WhereBar } from "../components/flow";
 import { PageHeader } from "../components/ui";
+import { Stepper } from "../components/stepper";
 import { MATERIALS, type PersonaName } from "@/lib/demo/flow";
 import { SKILL_C as N, NEEDS, CHAT_MESSAGES, COLLECT_CHECK, driveOf, type Need } from "@/lib/demo/skillc";
 
-const STEPS = ["① 공고번호 → 링크로 RFP 읽기", "② 필요 자료 뽑기", "③ 자료 리스트와 맞추기 → 확인", "④ 구글챗 요청 · 요청 기록", "⑤ 취합 확인"];
+const STEPS = ["①② 공고번호 → RFP 읽기 · 자료 뽑기", "③ 자료 리스트와 맞추기 → 확인", "④ 구글챗 요청 · 요청 기록", "⑤ 취합 확인"];
 const isAsk = (n: Need) => ["업로드 요청", "발급 요청", "재발급 요청"].includes(n.how) && n.kind !== "계약 시";
 const HOW_TONE: Record<string, "red" | "amber" | "blue" | "green" | "gray"> = { "발급 요청": "red", "재발급 요청": "red", "업로드 요청": "amber", "드라이브에 있음": "green" };
 /** 리스트 위치 칸: 드라이브에 올라간 것만. 담당자 PC에만 있으면 경로는 비공개 */
@@ -91,19 +92,8 @@ export default async function Requests() {
   // 서하늘 본인 자료는 요청하지 않는다(직접 준비)
   const owners = [...new Set(ask.map((n) => n.owner).filter((o) => o !== "담당자 미정" && o !== "서하늘"))];
   const sent = ask.length; // 보증보험증권은 서하늘 답으로 오은재에게 배정
-  return (
-    <div className="max-w-6xl">
-      <PageHeader title="④ 필요 자료 요청·취합 (Skill C)" desc="Go가 난 공고의 번호만 말하면, Claude가 공고 수집 시트에서 RFP·공고문 링크를 찾아 내려받아 읽고, 필요한 자료를 원문 위치와 함께 뽑아 공동 자료 리스트에서 담당자를 찾아 요청 문안을 만듭니다. 보낼지는 서하늘이 정합니다." />
-      <WhereBar where={menu.where} who={viewer.name} note={access.note} />
-
-      <div className="mb-4 flex flex-wrap items-center gap-1.5 text-[12px]">
-        {STEPS.map((s, i) => <span key={s} className={`rounded border px-2 py-1 ${i === 2 ? "border-amber-300 bg-amber-50 font-semibold" : "border-[var(--line)] bg-white"}`}>{s}{i === 2 ? " ⏸" : ""}</span>)}
-        <span className="muted ml-2">⏸ = 여기서 멈추고 확인받음</span>
-        <span className="ml-auto flex gap-1"><Pill>Skill 초안</Pill><Pill>MCP 연결 예정</Pill></span>
-      </div>
-
-      {/* ①② */}
-      <section className="panel p-4 mb-4 space-y-2 bg-stone-50">
+  const s12 = (
+      <section className="panel p-4 space-y-2 bg-stone-50">
         <Chat from="서하늘" side="right">A-01 자료 요청안 만들어 줘</Chat>
         <Chat from="Claude · 자료 요청 Skill">대표 Go가 난 공고인가요? (참여 판단 기록 형식이 정해지면 기록에서 바로 확인합니다)</Chat>
         <Chat from="서하늘" side="right">응, 10-17에 Go 났어</Chat>
@@ -115,9 +105,9 @@ export default async function Requests() {
           <div className="muted mt-1 text-[12px]">나라장터 접속이 막힌 환경이면 &quot;시트의 링크를 눌러 파일을 첨부해 주세요&quot;로 바뀝니다(예비 경로).</div>
         </Chat>
       </section>
-
-      {/* ③ 요청안 확인 화면 */}
-      <section className="panel p-4 mb-4">
+  );
+  const s3 = (
+      <section className="panel p-4">
         <h2 className="text-[15px] font-semibold">{N.notice.title} — 자료 요청안</h2>
         <div className="muted mt-0.5 text-[12px]">{N.notice.id} · {N.notice.org} · 입찰 마감 {N.notice.deadline} (D-{N.notice.dday}) · 내부 자료 회신 기한 {N.notice.replyBy} · 대외 발급 서류는 오늘 바로 요청</div>
         <ul className="mt-2 space-y-0.5 text-[12px]">
@@ -161,21 +151,21 @@ export default async function Requests() {
           ))}
         </div>
         <div className="mt-3 rounded border border-amber-200 bg-amber-50 p-3 text-[13px]">
-          <b>Claude:</b> 이대로 보낼까요? 고칠 내용(담당자·기한·문구)이 있으면 말씀해 주세요. 이행(입찰)보증보험증권은 담당자를 정해 주세요. 업로드 폴더 링크도 알려 주세요.
+          <b>Claude:</b> 이대로 보낼까요? 고칠 내용(담당자·기한·문구)이 있으면 말씀해 주세요. 이행(입찰)보증보험증권은 담당자를 정해 주세요. 업로드 폴더는 03_공고별/A-01 아래 취합_T1·T2·T3에서 찾았습니다.
         </div>
       </section>
-
-      {/* ④ 보내기 */}
-      <section className="panel p-4 mb-4 space-y-2 bg-stone-50">
-        <Chat from="서하늘" side="right">보증보험증권은 오은재님한테 같이 넣어 줘. 폴더는 제안/2026-A01_단국대_리빙랩/원본/ 아래 각자 폴더야. 보내.</Chat>
+  );
+  const s4 = (
+      <section className="panel p-4 space-y-2 bg-stone-50">
+        <Chat from="서하늘" side="right">보증보험증권은 오은재님한테 같이 넣어 줘. 보내.</Chat>
         <Chat from="Claude · 자료 요청 Skill">
-          오은재님 요청에 「이행(입찰)보증보험증권 — 1부(5%), 피보험자 단국대 천안캠퍼스 산학협력단」을 6번으로 추가했습니다. 공동 자료 리스트에는 이 항목이 없으니, 리스트에 한 줄 추가해 주세요(드라이브 도구로는 시트 칸을 고칠 수 없습니다).
+          오은재님 요청에 「이행(입찰)보증보험증권 — 1부(5%), 피보험자 단국대 천안캠퍼스 산학협력단」을 6번으로 추가했습니다. 공동 자료 리스트에는 이 항목이 없으니, 리스트에 한 줄 추가해 주세요(드라이브 도구로는 시트 칸을 고칠 수 없습니다). 올릴 곳은 자료 등급에 맞춰 <span className="font-mono text-[12px]">03_공고별/A-01/취합_T1·T2·T3</span> 폴더 링크로 넣었습니다.
           <div className="mt-1">구글챗 도구가 아직 연결되지 않아 <b>직접 보내지 못했습니다.</b> 위 문안 2개를 구글챗에 그대로 붙여 넣어 주세요. <Pill>MCP 연결 예정</Pill></div>
           <div className="mt-1">요청 기록을 Drive에 만들었습니다: <span className="font-mono text-[12px]">요청기록_A-01_2026-10-19</span> (자료명·담당자·조건·근거·요청일·회신 기한·상태 {sent}행)</div>
         </Chat>
       </section>
-
-      {/* ⑤ 취합 확인 */}
+  );
+  const s5 = (
       <section className="panel p-4">
         <h2 className="text-[15px] font-semibold mb-2">⑤ 취합 확인 — 10-27(회신 기한 전날)</h2>
         <div className="space-y-2 bg-stone-50 rounded p-3 mb-3">
@@ -193,11 +183,19 @@ export default async function Requests() {
           <pre className="whitespace-pre-wrap font-sans text-[12px]">{`[자료 요청 · 다시 알림] 시민체감형 지역문제 탐사·AI 활용기획 리빙랩 프로젝트 운영
 문가람님, 10-19에 요청드린 자료 중 아래가 아직 폴더에 없어 다시 말씀드립니다.
 1. 강사 프로필 — 회신 기한 2026-10-28
-올릴 곳: [제안/2026-A01_단국대_리빙랩/원본/문가람] 폴더 링크
+올릴 곳: [03_공고별/A-01/취합_T2] 폴더 링크
 어려운 사정이 있으면 답장으로 알려 주세요.`}</pre>
         </div>
         <p className="muted mt-2 text-[12px]">이 단계는 파일이 올라왔는지만 봅니다. 발급일이 6개월 이내인지 같은 내용 확인은 사람이 합니다(예: 실적증명서 발급일 표기 없음 → 확인 필요).</p>
       </section>
+  );
+  return (
+    <div className="max-w-6xl">
+      <PageHeader title="④ 필요 자료 요청·취합 (Skill C)" desc="Go가 난 공고의 번호만 말하면, Claude가 공고 수집 시트에서 RFP·공고문 링크를 찾아 내려받아 읽고, 필요한 자료를 원문 위치와 함께 뽑아 공동 자료 리스트에서 담당자를 찾아 요청 문안을 만듭니다. 보낼지는 서하늘이 정합니다." />
+      <WhereBar where={menu.where} who={viewer.name} note={access.note} />
+
+      <div className="mb-2 flex justify-end gap-1"><Pill>Skill 초안</Pill><Pill>MCP 연결 예정</Pill></div>
+      <Stepper labels={STEPS} gates={[1]} slides={[s12, s3, s4, s5]} />
     </div>
   );
 }

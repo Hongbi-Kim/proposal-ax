@@ -29,13 +29,22 @@ const http = (url) => execFileSync("curl", ["-s", "--max-time", "30", url], { en
 
 fs.mkdirSync(outDir, { recursive: true });
 const saved = fs.existsSync(statePath) ? JSON.parse(fs.readFileSync(statePath, "utf8")) : {};
-const names = { list: "공고목록", detail: "공고상세", atch: "첨부파일", excl: "제외공고", log: "수집로그" };
+const names = { list: "공고목록", detail: "공고상세", atch: "첨부파일", excl: "제외공고", log: "수집로그", result: "낙찰결과" };
 const tables = {};
 for (const k of Object.keys(names)) tables[k] = core.memTable(saved[k]?.header, saved[k]?.rows);
 
 const now = new Date();
 const from = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
-const summary = core.runCollect({ http, key: readKey(), config: null, from, to: now, now, tables });
+const key = readKey();
+const summary = core.runCollect({ http, key, config: null, from, to: now, now, tables });
+// 대표 Go 공고의 개찰·낙찰(낙찰결과). 로컬에서는 out/state.json 의 「대표 Go/No-go」 칸이나 --go 공고번호 로 시험
+for (const no of args.filter((a, i) => args[i - 1] === "--go")) {
+  const h = tables.list.header();
+  const r = tables.list.rows().find((x) => x[0] === no);
+  if (r) { while (r.length < h.length) r.push(""); r[h.indexOf("대표 Go/No-go")] = "Go"; }
+}
+const bizno = process.env.COMPANY_BIZNO || (fs.readFileSync(path.join(here, "..", ".env.local"), "utf8").match(/^COMPANY_BIZNO=(.+)$/m) || [])[1] || "";
+const results = core.runResults({ http, key, bizno: bizno.trim(), now, tables });
 
 const state = {};
 for (const [k, label] of Object.entries(names)) {
@@ -48,5 +57,6 @@ fs.writeFileSync(statePath, JSON.stringify(state));
 const { windows, errors, ...rest } = summary;
 console.log("조회 구간:", windows.map((w) => `${w.bgn}~${w.end}`).join(", "));
 console.log(rest);
+console.log("낙찰결과:", { targets: results.targets, checked: results.checked, appended: results.appended, updated: results.updated, calls: results.calls, errors: results.errors });
 if (errors.length) console.log("오류:", errors);
 console.log("출력:", outDir);

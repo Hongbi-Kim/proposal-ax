@@ -37,7 +37,7 @@ export const MENU: { key: MenuKey; href: string; label: string; group: string; w
   { key: "requests", href: "/requests", label: "④ 자료 요청·취합", group: "", where: "Claude 채팅 · 자료 요청 Skill(C) → 구글챗(MCP 연결 예정) → 구글 드라이브 폴더" },
   { key: "originals", href: "/originals", label: "⑤ 원본 폴더", group: "", where: "구글 드라이브 권한 폴더" },
   { key: "draft", href: "/draft", label: "⑥ 초안 작성", group: "", where: "Claude 채팅 · 작성 Skill" },
-  { key: "verify", href: "/verify", label: "⑦ 출처 대조·승인", group: "", where: "Claude 채팅 · 검수 Skill" },
+  { key: "verify", href: "/verify", label: "⑦ 검수·승인", group: "", where: "Claude 채팅 · 검수 Skill → 구글챗(대표 승인 알림 + 드라이브 링크) → 승인본 드라이브 업로드" },
   { key: "retro", href: "/retro", label: "⑧ 회고·환류", group: "", where: "구글 드라이브 회고 문서" },
 ];
 
@@ -217,23 +217,23 @@ export type Material = {
 };
 
 export const MATERIALS: Material[] = [
-  { id: "M-01", name: "회사소개서 2025", owner: "서하늘", usedFor: "회사 개요·연혁·인원", sensitivity: "일반", status: "Drive 업로드됨", location: "Drive/공용/회사소개서_2025.pdf", updated: "2026-10-15", note: "서하늘·오은재 PC 동일 파일 → 1건 통합" },
-  { id: "M-02", name: "수행실적 정리표", owner: "서하늘", usedFor: "유사 실적 목록", sensitivity: "일반", status: "Drive 업로드됨", location: "Drive/공용/수행실적_정리_v3.xlsx", updated: "2026-10-15", note: "통신대기업B 기간이 실적증명서와 다름(충돌 C-01)" },
+  { id: "M-01", name: "회사소개서 2025", owner: "서하늘", usedFor: "회사 개요·연혁·인원", sensitivity: "일반", status: "Drive 업로드됨", location: "02_자료/T3_제안서/회사소개서_2025.pdf", updated: "2026-10-15", note: "서하늘·오은재 PC 동일 파일 → 1건 통합" },
+  { id: "M-02", name: "수행실적 정리표", owner: "서하늘", usedFor: "유사 실적 목록", sensitivity: "일반", status: "Drive 업로드됨", location: "02_자료/T3_실적·인증/수행실적_정리_v3.xlsx", updated: "2026-10-15", note: "통신대기업B 기간이 실적증명서와 다름(충돌 C-01)" },
   { id: "M-03", name: "실적증명서 — 통신대기업B", owner: "오은재", usedFor: "유사 실적 증빙", sensitivity: "T1", status: "로컬 PC에만 있음", location: "", pcPath: "오은재 PC/경영지원/증빙/통신대기업B_실적증명서.pdf", updated: "2026-10-18", note: "발급일 표기 없음 — 공고는 6개월 이내 발급 요구" },
-  { id: "M-04", name: "실적증명서 — 산업협회F", owner: "오은재", usedFor: "유사 실적 증빙", sensitivity: "T1", status: "Drive 업로드됨", location: "Drive/원본/오은재/산업협회F_실적증명서.pdf", updated: "2026-10-18" },
+  { id: "M-04", name: "실적증명서 — 산업협회F", owner: "오은재", usedFor: "유사 실적 증빙", sensitivity: "T1", status: "Drive 업로드됨", location: "02_자료/T3_실적·인증/산업협회F_실적증명서.pdf", updated: "2026-10-18" },
   { id: "M-05", name: "ISO 9001 인증서", owner: "오은재", usedFor: "회사 인증", sensitivity: "T1", status: "로컬 PC에만 있음", location: "", pcPath: "오은재 PC/경영지원/인증/ISO9001_인증서.pdf", updated: "2026-10-18", note: "유효기간 2026-05-14 만료 — '유효 인증 보유' 주장 금지" },
   { id: "M-06", name: "벤처기업확인서", owner: "오은재", usedFor: "회사 인증", sensitivity: "T1", status: "로컬 PC에만 있음", location: "", pcPath: "오은재 PC/경영지원/인증/벤처기업확인서.pdf", updated: "2026-10-18" },
   { id: "M-07", name: "기업부설연구소 인정서", owner: "오은재", usedFor: "회사 인증·연혁", sensitivity: "T1", status: "로컬 PC에만 있음", location: "", pcPath: "오은재 PC/경영지원/인증/기업부설연구소_인정서.pdf", updated: "2026-10-18", note: "연혁(2021.08)과 인정일(2022-08-17) 다름(충돌 C-03)" },
   { id: "M-08", name: "상장 — AI교육경진대회 2024", owner: "오은재", usedFor: "수상 실적", sensitivity: "일반", status: "로컬 PC에만 있음", location: "", pcPath: "오은재 PC/경영지원/인증/상장_AI교육경진대회_2024.pdf", updated: "2026-10-18", note: "연혁은 '대상', 상장은 '최우수상(2위)'(충돌 C-04)" },
   { id: "M-09", name: "4대보험 가입자 요약(2025-12)", owner: "오은재", usedFor: "임직원 수", sensitivity: "T1", status: "로컬 PC에만 있음", location: "", pcPath: "오은재 PC/경영지원/인사/4대보험_가입자_요약_2512.xlsx", updated: "2026-10-18" },
   { id: "M-10", name: "재직자 AI 실무 과정 커리큘럼", owner: "문가람", usedFor: "교육 내용·시간", sensitivity: "일반", status: "로컬 PC에만 있음", location: "", pcPath: "문가람 PC/교육기획/커리큘럼/ (판본 3개)", updated: "2026-10-17", note: "판본 3개 → 1개 항목으로 통합, 최신판 확인 필요(충돌 C-06)" },
-  { id: "M-11", name: "강사 이력서 — 연서진", owner: "문가람", usedFor: "투입 인력", sensitivity: "T2", status: "Drive 업로드됨", location: "Drive/원본/문가람/연서진_이력서.pdf", updated: "2026-10-17" },
-  { id: "M-12", name: "강사 이력서 — 길태오", owner: "문가람", usedFor: "투입 인력", sensitivity: "T2", status: "Drive 업로드됨", location: "Drive/원본/문가람/이력서_길태오(2025).docx", updated: "2026-10-17", note: "외부 강의 연 10회 이내 제약" },
+  { id: "M-11", name: "강사 이력서 — 연서진", owner: "문가람", usedFor: "투입 인력", sensitivity: "T2", status: "Drive 업로드됨", location: "02_자료/T2_인사자료/연서진_이력서.pdf", updated: "2026-10-17" },
+  { id: "M-12", name: "강사 이력서 — 길태오", owner: "문가람", usedFor: "투입 인력", sensitivity: "T2", status: "Drive 업로드됨", location: "02_자료/T2_인사자료/이력서_길태오(2025).docx", updated: "2026-10-17", note: "외부 강의 연 10회 이내 제약" },
   { id: "M-13", name: "강사 이력서 — 석다원", owner: "문가람", usedFor: "투입 인력", sensitivity: "T2", status: "로컬 PC에만 있음", location: "", pcPath: "문가람 PC/교육기획/인력/이력서_석다원.docx", updated: "2026-10-17", note: "투입 가능 여부 미확인" },
   { id: "M-14", name: "강사 이력서 — 하예린", owner: "문가람", usedFor: "투입 인력", sensitivity: "T2", status: "로컬 PC에만 있음", location: "", pcPath: "문가람 PC/교육기획/인력/이력서_하예린_최종.hwpx", updated: "2026-10-17", note: "휴대전화·자택주소 포함 → 제안서 노출 금지" },
   { id: "M-15", name: "강사 이력서 — 정다솔", owner: "문가람", usedFor: "투입 인력", sensitivity: "T2", status: "로컬 PC에만 있음", location: "", pcPath: "문가람 PC/교육기획/인력/이력서_정다솔.docx", updated: "2026-10-17", note: "학력 표기 2가지(충돌 C-07)" },
-  { id: "M-16", name: "지난 제안서 — 대학C 역량강화", owner: "서하늘", usedFor: "문체·구성 참고", sensitivity: "일반", status: "Drive 업로드됨", location: "Drive/공용/지난제안서/", updated: "2026-10-15" },
-  { id: "M-17", name: "평가의견 3건", owner: "서하늘", usedFor: "회고·탈락 사유", sensitivity: "일반", status: "Drive 업로드됨", location: "Drive/공용/회고/", updated: "2026-10-15" },
+  { id: "M-16", name: "지난 제안서 — 대학C 역량강화", owner: "서하늘", usedFor: "문체·구성 참고", sensitivity: "일반", status: "Drive 업로드됨", location: "02_자료/T3_제안서/", updated: "2026-10-15" },
+  { id: "M-17", name: "평가의견 3건", owner: "서하늘", usedFor: "회고·탈락 사유", sensitivity: "일반", status: "Drive 업로드됨", location: "04_회고/", updated: "2026-10-15" },
   { id: "M-18", name: "신용평가등급 확인서", owner: "오은재", usedFor: "필수 제출 ⑨ · 정량 10점", sensitivity: "T1", status: "미보유(발급 필요)", location: "-", updated: "-" },
   { id: "M-19", name: "사업자등록증·법인등기부등본", owner: "오은재", usedFor: "필수 제출 ⑤", sensitivity: "T1", status: "미보유(발급 필요)", location: "-", updated: "-" },
   { id: "M-20", name: "국세·지방세 완납증명서", owner: "오은재", usedFor: "필수 제출 ⑥", sensitivity: "T1", status: "미보유(발급 필요)", location: "-", updated: "-" },
@@ -309,7 +309,7 @@ export const SLACK_SAMPLE = {
    어느 판이 최종인지, 회차별 시간을 확인해 주세요.
 2. 강사 이력서 — 석다원·하예린 (보유 파일: 이력서_석다원.docx, 이력서_하예린_최종.hwpx)
    투입 가능 여부도 함께 알려 주세요. 하예린 이력서는 연락처·주소를 가린 판으로 올려 주세요.
-올리실 곳: Drive/원본/문가람/ (권한: 문가람·서하늘·대표)
+올리실 곳: 커리큘럼 → 03_공고별/A-01/취합_T3 · 이력서 → 03_공고별/A-01/취합_T2 (권한: 문가람·서하늘·대표)
 확인되면 ✓ 반응만 남겨 주셔도 됩니다.`,
 };
 
@@ -317,31 +317,52 @@ export const SLACK_SAMPLE = {
 // ⑤ 원본 권한 폴더
 // ─────────────────────────────────────────────────────────────
 
-export const DRIVE_FOLDERS: { path: string; owner: PersonaName | "공용"; members: string; files: string[] }[] = [
-  { path: "제안/2026-A01_단국대_리빙랩/공용", owner: "공용", members: "전원", files: ["공동 자료 리스트", "요청 문서(A-01)", "참여 판단 기록", "회사소개서_2025.pdf", "수행실적_정리_v3.xlsx"] },
-  { path: "제안/2026-A01_단국대_리빙랩/원본/오은재", owner: "오은재", members: "오은재 · 서하늘 · 대표", files: ["산업협회F_실적증명서.pdf"] },
-  { path: "제안/2026-A01_단국대_리빙랩/원본/문가람", owner: "문가람", members: "문가람 · 서하늘 · 대표", files: ["연서진_이력서.pdf", "이력서_길태오(2025).docx", "이력서_정다솔.docx"] },
-  { path: "제안/2026-A01_단국대_리빙랩/산출물", owner: "서하늘", members: "서하늘 · 대표", files: ["초안_v1.hwpx", "출처_대조_리포트_v1"] },
+/** ⑤ 드라이브 폴더 — doc/자료리스트.md B-3 구조에 자료/ 폴더의 실제 파일을 배치. virtual = 자료/에 없는 시연용 파일 */
+export const DRIVE_FOLDERS: { path: string; owner: PersonaName | "공용"; members: string; files: string[]; grade?: string; virtual?: boolean; note?: string }[] = [
+  { path: "01_자료정리문서 (시트)", owner: "공용", members: "전원 열람 · 서하늘 편집 · 담당자는 본인 행", files: ["자료 목록", "담당자", "회사 현황", "실적 Master"], virtual: true, note: "시트 탭 — ③ 공동 자료 리스트 화면이 이 시트입니다" },
+  { path: "02_자료/T1_증빙", owner: "오은재", grade: "T1", members: "경영지원팀(오은재) · 서하늘 · 대표", files: [], note: "신용평가등급 확인서·매출 서류 자리. 확인서는 발급 중이라 이 공고의 취합_T1로 먼저 들어옵니다. AI는 T1 원본을 읽지 않습니다" },
+  { path: "02_자료/T2_인사자료", owner: "문가람", grade: "T2", members: "담당자 · 서하늘 · 대표", files: ["연서진_이력서.pdf", "이력서_길태오(2025).docx", "이력서_석다원.docx", "이력서_정다솔.docx", "이력서_하예린_최종.hwpx", "탁지안_강사프로필.hwpx", "표하람 이력서.hwpx", "변승호_이력서_투입후보.pdf", "4대보험_가입자_요약_2512.xlsx"], note: "AI는 이 공고 투입 후보만 읽고 연락처·주소는 쓰지 않습니다" },
+  { path: "02_자료/T3_커리큘럼", owner: "공용", grade: "T3", members: "교육기획팀 · 서하늘 · 대표", files: ["커리큘럼(교육기획팀 전달).hwpx", "커리큘럼_최종.xlsx", "커리큘럼_최종_수정.xlsx"], note: "판본 3개 — 파일명의 '최종'으로 최신을 정하지 않습니다(문서 안 기준일 → 전달일 → 수정일)" },
+  { path: "02_자료/T3_실적·인증", owner: "공용", grade: "T3", members: "경영지원팀 · 서하늘 · 대표", files: ["수행실적_정리_v3.xlsx", "산업협회F_실적증명서.pdf", "통신대기업B_실적증명서.pdf", "ISO9001_인증서.pdf", "벤처기업확인서.pdf", "기업부설연구소_인정서.pdf", "상장_AI교육경진대회_2024.pdf"] },
+  { path: "02_자료/T3_제안서", owner: "서하늘", grade: "T3", members: "서하늘 · 대표", files: ["대학C_역량강화_제안서_최종.hwpx", "연구기관D_전문인력양성_제안서_최종_수정2.hwpx", "회사소개서_2025.pdf", "사업이해_AI초안.docx", "사업이해_수정본.hwpx"], note: "지난 제안서는 초안 작성 때 문체만 참고합니다(수치는 가져오지 않음)" },
+  { path: "03_공고별/A-01/공고원문", owner: "공용", grade: "T4", members: "A-01 스페이스 멤버", files: ["입찰공고문(유의서 포함).hwp", "제안요청서.hwpx", "제출서식.hwp"] },
+  { path: "03_공고별/A-01/취합_T1", owner: "오은재", grade: "T1", members: "오은재 · 서하늘 · 대표", files: ["실적증명_통신대기업B_재발급.pdf", "국세·지방세_완납증명서.pdf", "사업자등록증·법인등기부등본.pdf"], virtual: true, note: "④ 요청으로 받은 자료(10-27 취합 확인 기준)" },
+  { path: "03_공고별/A-01/취합_T2", owner: "문가람", grade: "T2", members: "문가람 · 서하늘 · 대표", files: [], virtual: true, note: "추가 강사 이력서 3명 — 회신 대기(기한 10-28)" },
+  { path: "03_공고별/A-01/취합_T3", owner: "공용", grade: "T3", members: "A-01 스페이스 멤버", files: ["커리큘럼_리빙랩_30h.xlsx", "역량진단_문항_v2.docx", "인감증명서·사용인감계.pdf"], virtual: true, note: "④ 요청으로 받은 자료(10-27 취합 확인 기준)" },
+  { path: "03_공고별/A-01/초안·최종본", owner: "공용", members: "A-01 스페이스 멤버", files: ["A-01_제안서_초안.hwpx", "A-01_제안서_초안_대표보고_1027.hwpx"], virtual: true, note: "⑥ 초안 작성 Skill이 올리는 곳" },
+  { path: "04_회고", owner: "서하늘", members: "서하늘 · 대표", files: ["평가의견_대학교육용역.pdf", "평가의견_바우처공급기업.pdf", "평가의견_이러닝플랫폼구축.pdf", "결과통보_01_선정_공공기관교육용역.txt", "결과통보_02_탈락_이러닝플랫폼구축.txt", "결과통보_03_탈락_대학교육용역.txt", "결과통보_04_탈락_바우처공급기업.txt"] },
 ];
+
+/** 드라이브 파일 → 공동 자료 리스트 행(M-xx). 위치 칸으로 바로 맞지 않는 파일만 적는다 */
+export const FILE_MATERIAL: Record<string, string> = {
+  "대학C_역량강화_제안서_최종.hwpx": "M-16",
+  "연구기관D_전문인력양성_제안서_최종_수정2.hwpx": "M-16",
+  "평가의견_대학교육용역.pdf": "M-17",
+  "평가의견_바우처공급기업.pdf": "M-17",
+  "평가의견_이러닝플랫폼구축.pdf": "M-17",
+  "커리큘럼(교육기획팀 전달).hwpx": "M-10",
+  "커리큘럼_최종.xlsx": "M-10",
+  "커리큘럼_최종_수정.xlsx": "M-10",
+  "커리큘럼_리빙랩_30h.xlsx": "M-10",
+  "역량진단_문항_v2.docx": "M-23",
+  "통신대기업B_실적증명서.pdf": "M-03",
+  "실적증명_통신대기업B_재발급.pdf": "M-03",
+  "ISO9001_인증서.pdf": "M-05",
+  "벤처기업확인서.pdf": "M-06",
+  "기업부설연구소_인정서.pdf": "M-07",
+  "상장_AI교육경진대회_2024.pdf": "M-08",
+  "4대보험_가입자_요약_2512.xlsx": "M-09",
+  "이력서_석다원.docx": "M-13",
+  "이력서_하예린_최종.hwpx": "M-14",
+  "이력서_정다솔.docx": "M-15",
+  "국세·지방세_완납증명서.pdf": "M-20",
+  "사업자등록증·법인등기부등본.pdf": "M-19",
+  "인감증명서·사용인감계.pdf": "M-22",
+};
 
 // ─────────────────────────────────────────────────────────────
 // F5 초안 · F6 대조 · F7 회고
 // ─────────────────────────────────────────────────────────────
-
-export const DRAFT_PROMPT = "A-01 'Ⅱ. 사업 이해 및 수행 역량' 초안 써 줘. 공동 리스트 출처만 써.";
-
-export const DRAFT_SECTION = [
-  { kind: "h", text: "□ 수행 역량" },
-  { kind: "p", text: "ㅇ 교육 운영 누적 수강생 21,000명(2025.12 기준)", cite: "회사소개서_2025.pdf" },
-  { kind: "p", text: "ㅇ 재직자 대상 교육 위탁 수행: 산업협회F 회원사 재직자 데이터 활용 교육(계약 24,000,000원, VAT 별도)", cite: "산업협회F_실적증명서.pdf" },
-  { kind: "p", text: "ㅇ 통신대기업B 임직원 AI 실무 역량 과정 운영(2022.11.~2023.08.)", cite: "통신대기업B_실적증명서.pdf (재발급 대기)" },
-  { kind: "p", text: "ㅇ 2024 AI 교육 경진대회 최우수상 수상", cite: "상장_AI교육경진대회_2024.pdf" },
-  { kind: "h", text: "□ 유사 사업 경험" },
-  { kind: "missing", text: "[미확보] 리빙랩·시민참여형 프로젝트 직접 운영 실적 — 원본 없음" },
-  { kind: "p", text: "ㅇ 인접 경험: H대학교 SW 해커톤 운영(팀 프로젝트 완주 운영)", cite: "수행실적_정리_v3.xlsx" },
-  { kind: "h", text: "□ 차별화 전략" },
-  { kind: "blank", text: "【사람 작성】 차별화 전략은 AI가 쓰지 않습니다 — 서하늘 작성 칸" },
-] as const;
 
 export const AI_COMPARE = [
   { before: "누적 수강생 5만 명 이상의 교육 노하우를 보유함", after: "교육 운영 누적 수강생 21,000명(2025.12 기준)", why: "'5만 명' 출처 없음 → 회사소개서 값으로 정정" },
@@ -349,30 +370,33 @@ export const AI_COMPARE = [
   { before: "ISO 9001 품질 인증 보유", after: "(삭제)", why: "유효기간 2026-05-14 만료" },
 ];
 
-export const VERIFY_ROWS = [
+/** ⑦ 출처 대조 — ⑥ 초안(lib/demo/draftflow.ts)의 문장과 같은 것. skip = 자료를 못 받아 건너뛴 칸(쓴 수치 아님) */
+export const VERIFY_ROWS: { claim: string; source: string; sourceOk: boolean; valueOk: boolean; dateOk: boolean; result: string; skip?: boolean }[] = [
   { claim: "누적 수강생 21,000명(2025.12 기준)", source: "회사소개서_2025.pdf", sourceOk: true, valueOk: true, dateOk: true, result: "통과" },
+  { claim: "임직원 42명(2025.11 기준)", source: "회사소개서_2025.pdf", sourceOk: true, valueOk: true, dateOk: true, result: "통과" },
   { claim: "산업협회F 계약 24,000,000원(VAT 별도)", source: "산업협회F_실적증명서.pdf", sourceOk: true, valueOk: true, dateOk: true, result: "통과" },
-  { claim: "통신대기업B 2022.11.~2023.08.", source: "통신대기업B_실적증명서.pdf", sourceOk: true, valueOk: true, dateOk: false, result: "예외 — 발급일 미표기, 재발급 대기" },
-  { claim: "AI 교육 경진대회 최우수상", source: "상장_AI교육경진대회_2024.pdf", sourceOk: true, valueOk: true, dateOk: true, result: "통과" },
-  { claim: "총 운영 32시간 · 모집 44명", source: "사업 계획(서하늘 작성 · 요구 30시간·40명 이상)", sourceOk: true, valueOk: true, dateOk: true, result: "통과" },
+  { claim: "통신대기업B 2022.11.~2023.08.", source: "실적증명_통신대기업B_재발급.pdf (발급 2026-10-24 — 6개월 이내)", sourceOk: true, valueOk: true, dateOk: true, result: "통과" },
+  { claim: "역량진단 4개 영역 · 사전·사후 같은 척도(5점)", source: "역량진단_문항_v2.docx", sourceOk: true, valueOk: true, dateOk: true, result: "통과" },
+  { claim: "총 32시간(8회×4시간) · 모집 44명", source: "커리큘럼_리빙랩_30h.xlsx (요구 30시간·40명 이상)", sourceOk: true, valueOk: true, dateOk: true, result: "통과" },
+  { claim: "길태오 4회 배정", source: "이력서_길태오(2025).docx (외부 강의 연 10회 이내)", sourceOk: true, valueOk: true, dateOk: true, result: "통과" },
+  { claim: "[건너뜀] 신용평가등급 (정량 10점)", source: "— 자료 대기 (오은재, 회신 기한 10-28)", sourceOk: false, valueOk: false, dateOk: false, result: "예외 — 자료 대기", skip: true },
+  { claim: "[건너뜀] 추가 강사 프로필(석다원·하예린·정다솔)", source: "— 자료 대기 (문가람, 회신 기한 10-28)", sourceOk: false, valueOk: false, dateOk: false, result: "예외 — 자료 대기", skip: true },
 ];
 
+/** ⑦ 탈락 사유 재발 검사 — ⑧ 성과 시트에서 같은 유형(대학 + 교육 용역) 과거 탈락 R-2025-03의 태그를 가져와 검사. R3는 모든 공고 공통 */
 export const RECURRENCE = [
-  { tag: "실적 구체성", check: "실적마다 대상·기간·금액이 함께 있는지", result: "통과" },
-  { tag: "차별성", check: "차별화 주장에 근거가 붙어 있는지", result: "예외 — 사람 작성 칸 비어 있음" },
-  { tag: "요구 누락", check: "공고 요구사항 30개가 대응표에 모두 있는지", result: "예외 — 2개 미대응(안전관리 계획, 결과 공유회)" },
+  { tag: "R1", name: "실적 구체성 부족", from: "R-2025-03", check: "실적마다 대상·인원·성과(·기간·금액)가 함께 있는지", result: "통과 — 실적 2건 대상·기간·금액 기재, 인원·성과는 원본에 없어 쓰지 않음" },
+  { tag: "R2", name: "차별성 부족", from: "R-2025-03", check: "차별화 옵션마다 근거 자료가 붙어 있는지 · 차별화 절 작성 여부", result: "예외 — 옵션 근거는 있음, 차별화 절은 사람 작성 칸(X-03)" },
+  { tag: "R4", name: "발주처 특성 미반영", from: "R-2025-03", check: "발주처·대상 특성(충남 C-앵커사업, 천안시 스마트도시 연계)을 반영한 문장이 있는지", result: "예외 — 반영 문장 없음 → Ⅰ 제안개요에 추가 필요(X-05)" },
+  { tag: "R3", name: "요구사항 누락", from: "전 공고 공통 (R-2025-02에서 발생)", check: "RFP 요구사항 대응표 전수 대조 — 미대응 0건", result: "예외 — 2개 미대응(안전관리 계획, 결과 공유회)(X-04)" },
 ];
 
+/** 대표에게 가는 것은 이 예외뿐 — 나머지는 통과 */
 export const EXCEPTIONS = [
-  { id: "X-01", text: "통신대기업B 실적증명서 재발급 대기(입찰일 역산 10-24)", who: "오은재" },
-  { id: "X-02", text: "차별화 전략 절 — 사람 작성 칸 비어 있음", who: "서하늘" },
-  { id: "X-03", text: "요구사항 2개 미대응(안전관리 계획, 결과 공유회)", who: "서하늘" },
+  { id: "X-01", text: "신용평가등급 칸 [건너뜀] — 자료 대기, 정량 10점 항목(회신 기한 10-28)", who: "오은재" },
+  { id: "X-02", text: "추가 강사 프로필 칸 [건너뜀] — 자료 대기(회신 기한 10-28)", who: "문가람" },
+  { id: "X-03", text: "차별화 전략 절 — 사람 작성 칸", who: "서하늘" },
+  { id: "X-04", text: "요구사항 2개 미대응(안전관리 계획, 결과 공유회)", who: "서하늘" },
+  { id: "X-05", text: "발주처 특성(충남 C-앵커사업·천안시 스마트도시 연계) 반영 문장 없음 — 같은 유형 과거 탈락 사유 R4", who: "서하늘" },
 ];
 
-export const RETRO = [
-  { id: "FB-01", project: "2025 재학생 AI 역량강화 교육 용역", result: "탈락(3개 업체 중 2위)", tag: "실적 구체성", original: "유사 실적은 있으나 대상·인원·성과가 구체적이지 않음", next: "초안 작성 시 실적 한 줄에 대상·기간·금액 함께 표기" },
-  { id: "FB-02", project: "2025 재학생 AI 역량강화 교육 용역", result: "탈락(3개 업체 중 2위)", tag: "차별성", original: "타 업체와 구별되는 강점이 드러나지 않음", next: "차별화 절은 사람 작성 + 근거 연결 확인" },
-  { id: "FB-03", project: "2025 재학생 AI 역량강화 교육 용역", result: "탈락(3개 업체 중 2위)", tag: "실적 구체성", original: "커리큘럼이 학과 특성을 반영하지 못함", next: "A-04(2차년도) 추천안에 '학과별 맞춤 설계 필요' 표시" },
-  { id: "FB-04", project: "이러닝 플랫폼 고도화", result: "탈락(기술 71.5점 / 기준 85점)", tag: "요구 누락", original: "요구사항 대응표가 일부 요구사항을 누락함(보안 요구 3건)", next: "출처 대조 리포트에 요구사항 전수 대응 검사" },
-  { id: "FB-05", project: "AI 바우처 공급기업", result: "선정 제외", tag: "차별성", original: "수요기업 맞춤 방안이 일반적임", next: "A-05 추천안에 이력 표시" },
-];

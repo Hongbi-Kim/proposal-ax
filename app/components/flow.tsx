@@ -12,7 +12,7 @@ const TONE: Record<string, string> = {
 const AUTO: Record<string, [string, string?]> = {
   충족: ["green", "✓"], 부분: ["amber", "◐"], 미충족: ["red", "✕"], "확인 필요": ["amber", "?"],
   Go: ["green", "✓"], "No-go": ["red", "✕"], 대기: ["gray", "…"], 추림: ["blue", "▸"], 제외: ["gray", "–"],
-  T1: ["red", "🔒"], T2: ["violet", "🔒"], 일반: ["gray"],
+  T1: ["red", "🔒"], T2: ["violet", "🔒"], T3: ["blue"], T4: ["gray"], 일반: ["gray"],
   "Drive 업로드됨": ["green", "✓"], "로컬 PC에만 있음": ["amber", "⌂"], "미보유(발급 필요)": ["red", "!"], "제안 사용 금지": ["gray", "⛔"],
   "승인·업로드 완료": ["green", "✓"], "회신 대기": ["amber", "…"], "발급 진행 중": ["blue", "↻"], "요청 예정": ["gray", "○"],
   "자동 판정": ["green", "✓"], "충돌 아님": ["blue", "="], "담당자 확인": ["amber", "→"],

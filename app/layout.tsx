@@ -56,7 +56,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               <div>회색 🔒 접근 권한 없음</div>
             </div>
             <div className="mt-3 rounded border border-amber-200 bg-amber-50 p-2 text-[11px] text-amber-900">
-              흐름 시연용 화면입니다. 실제 업무는 Claude(Skill·MCP)·구글챗/이메일·구글 드라이브에서 진행합니다. 대표 공고(A-01)와 회사 자료 값은 원본 기준이고, 나머지는 가상 데이터입니다.
+              흐름을 보여 주는 시연 화면입니다. 실제 업무는 이 사이트가 아니라 Claude 채팅(Skill)·구글챗·구글 드라이브에서 합니다. ① 공고 수집은 실제 나라장터 수집 결과이고, 나머지 화면은 대표 공고 A-01을 예로 든 가상 데이터입니다.
             </div>
           </aside>
           <main className="flex-1 min-w-0 p-6">{children}</main>

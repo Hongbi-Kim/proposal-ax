@@ -275,6 +275,14 @@ var BidCore = (function () {
     ["입찰마감", function (c) { return c.item.bidClseDt; }],
     ["개찰일시", function (c) { return c.item.opengDt; }],
     ["추정가격", function (c) { return num(c.item.presmptPrce); }],
+    // 사업금액 = 추정가격 + 부가세(나라장터 공고 화면의 '사업금액' 칸과 같음). API에 따로 없는 값이라 더해서 적는다.
+    // 배정예산은 조달 수수료가 더해질 수 있어 사업금액과 다를 수 있다. 면세 공고는 부가세 0 → 추정가격 그대로.
+    ["사업금액", function (c) {
+      var p = num(c.item.presmptPrce);
+      if (p === "") return "";
+      var v = num(c.item.VAT);
+      return p + (v === "" ? 0 : v);
+    }],
     ["배정예산", function (c) { return num(c.item.asignBdgtAmt); }],
     ["기초금액", function (c) { return num(c.basis && c.basis.bssamt); }],
     ["공동수급", function (c) { return c.item.cmmnSpldmdMethdNm; }],
@@ -533,7 +541,119 @@ var BidCore = (function () {
     return s;
   }
 
+  // ── 낙찰결과(대표 Go 공고의 개찰·낙찰) ─────────────────────
+  // 조달청 나라장터 낙찰정보서비스 — 키는 입찰공고와 같은 포털 인증키(활용 신청 따로 필요)
+  var SCS_BASE = "https://apis.data.go.kr/1230000/as/ScsbidInfoService";
+  var OP_OPEN = "getOpengResultListInfoServc"; // 개찰 결과 목록: 진행상태·참가업체수
+  var OP_RANK = "getOpengResultListInfoOpengCompt"; // 개찰 결과 업체별: 순위·투찰금액·사업자번호
+  var OP_WIN = "getScsbidListSttusServc"; // 낙찰 현황: 낙찰자·낙찰금액
+  var RANK_PAGE = 100;
+  var RESULT_COLUMNS = ["공고번호", "차수", "공고명", "사업금액", "개찰일시", "진행상태", "참가업체수", "우리 개찰순위", "우리 투찰금액", "우리 투찰률", "우리 비고",
+    "낙찰자", "낙찰자 사업자번호", "낙찰금액", "낙찰률", "최종낙찰일", "결과(초안)", "확인일시"];
+  var RESULT_DONE = ["선정(추정)", "탈락(추정)", "유찰", "투찰 기록 없음"]; // 이 상태면 다시 조회하지 않음
+  var GO_COLUMN = "대표 Go/No-go";
+
+  function scsUrl(op, key, no, extra) {
+    var p = { serviceKey: key, type: "json", pageNo: 1, numOfRows: 10, inqryDiv: 4, bidNtceNo: no };
+    for (var k in (extra || {})) p[k] = extra[k];
+    return SCS_BASE + "/" + op + "?" + qs(p);
+  }
+  function digits(s) { return String(s || "").replace(/\D/g, ""); }
+  function isGo(v) { return /^go/i.test(trim(v)); }
+
+  /** 공고 1건의 개찰·낙찰을 조회해 「낙찰결과」 한 줄의 값으로 만든다(사업자번호로 우리 행을 찾음) */
+  function fetchResult(http, key, bizno, no) {
+    var calls = 0;
+    var open = parseResponse(http(scsUrl(OP_OPEN, key, no))); calls++;
+    var o = open.items[0] || {};
+    var progress = o.progrsDivCdNm || "";
+    var r = { progress: progress, bidders: num(o.prtcptCnum), mine: null, win: null, calls: 0 };
+    if (!open.items.length) { r.calls = calls; return r; } // 아직 개찰 전
+    if (bizno) {
+      for (var page = 1; page <= 10 && !r.mine; page++) {
+        var rk = parseResponse(http(scsUrl(OP_RANK, key, no, { inqryDiv: 1, numOfRows: RANK_PAGE, pageNo: page }))); calls++;
+        for (var i = 0; i < rk.items.length; i++) if (digits(rk.items[i].prcbdrBizno) === bizno) { r.mine = rk.items[i]; break; }
+        if (r.bidders === "" && rk.totalCount) r.bidders = rk.totalCount;
+        if (page * RANK_PAGE >= rk.totalCount || !rk.items.length) break;
+      }
+    }
+    var win = parseResponse(http(scsUrl(OP_WIN, key, no))); calls++;
+    r.win = win.items[0] || null;
+    r.calls = calls;
+    return r;
+  }
+  function resultDraft(r, bizno) {
+    if (!r.progress) return "개찰 전";
+    if (/유찰/.test(r.progress)) return "유찰";
+    if (!bizno) return "사업자번호 미설정";
+    if (r.win && digits(r.win.bidwinnrBizno)) return digits(r.win.bidwinnrBizno) === bizno ? "선정(추정)" : (r.mine ? "탈락(추정)" : "투찰 기록 없음");
+    return r.mine ? "낙찰 대기" : "투찰 기록 없음";
+  }
+
+  /**
+   * o = { http, key, bizno, now: Date, tables: { list, result, log } }
+   * 「공고목록」에서 대표 Go/No-go 가 Go 이고 개찰일시가 지난 공고만 조회한다. 확정된 결과는 다시 조회하지 않는다.
+   * → { targets, checked, updated, calls, errors[], errorText }
+   */
+  function runResults(o) {
+    var T = o.tables;
+    var bizno = digits(o.bizno);
+    var nowStamp = fmtStamp(o.now);
+    var s = { targets: 0, checked: 0, updated: 0, appended: 0, calls: 0, errors: [], errorText: "" };
+    var lh = T.list.header();
+    var c = function (name) { return lh.indexOf(name); };
+    if (c(GO_COLUMN) < 0) return s;
+    ensureColumns(T.result, RESULT_COLUMNS);
+    var rh = T.result.header();
+    var prev = {};
+    T.result.rows().forEach(function (row) { prev[str(row[rh.indexOf("공고번호")])] = str(row[rh.indexOf("결과(초안)")]); });
+
+    var writes = [];
+    T.list.rows().forEach(function (row) {
+      var no = str(row[c("공고번호")]);
+      var openAt = str(row[c("개찰일시")]);
+      if (!no || !isGo(row[c(GO_COLUMN)]) || !openAt || openAt > nowStamp) return;
+      s.targets++;
+      if (RESULT_DONE.indexOf(prev[no]) >= 0) return;
+      try {
+        var r = fetchResult(o.http, o.key, bizno, no);
+        s.calls += r.calls;
+        s.checked++;
+        var m = r.mine || {};
+        var w = r.win || {};
+        var vals = {
+          "공고번호": no, "차수": str(row[c("차수")]), "공고명": str(row[c("공고명")]),
+          "사업금액": c("사업금액") >= 0 ? row[c("사업금액")] : "", "개찰일시": openAt,
+          "진행상태": r.progress || "개찰 전", "참가업체수": r.bidders,
+          "우리 개찰순위": num(m.opengRank), "우리 투찰금액": num(m.bidprcAmt), "우리 투찰률": num(m.bidprcrt), "우리 비고": m.rmrk || "",
+          "낙찰자": w.bidwinnrNm || "", "낙찰자 사업자번호": w.bidwinnrBizno || "", "낙찰금액": num(w.sucsfbidAmt), "낙찰률": num(w.sucsfbidRate),
+          "최종낙찰일": w.fnlSucsfDate || "", "결과(초안)": resultDraft(r, bizno), "확인일시": nowStamp,
+        };
+        writes.push(rh.map(function (h) { return vals[h] === undefined ? "" : vals[h]; }));
+      } catch (e) {
+        s.errors.push({ query: no, code: e.code || "UNKNOWN", error: String(e.message || e) });
+      }
+    });
+    var key0 = rh.indexOf("공고번호");
+    upsert(T.result, function (row) { return str(row[key0]); }, writes, s);
+
+    s.errorText = s.errors.map(function (e) { return "낙찰정보 " + e.query + ": " + e.error + " → " + errorAction(e.code); }).join("\n");
+    if (T.log) {
+      var logCols = LOG_COLUMNS.concat(["낙찰조회"]);
+      var h = ensureColumns(T.log, logCols);
+      var rows = T.log.rows();
+      if (rows.length) {
+        var last = rows[rows.length - 1].slice();
+        while (last.length < h.length) last.push("");
+        last[h.indexOf("낙찰조회")] = "Go " + s.targets + "건 중 조회 " + s.checked + " · 새로 " + s.appended + " · 갱신 " + s.updated + (bizno ? "" : " · 사업자번호 미설정") + (s.errors.length ? " · 오류 " + s.errors.length : "");
+        T.log.update(rows.length - 1, last);
+      }
+    }
+    return s;
+  }
+
   return {
+    runResults: runResults, fetchResult: fetchResult, resultDraft: resultDraft, scsUrl: scsUrl, RESULT_COLUMNS: RESULT_COLUMNS, SCS_BASE: SCS_BASE,
     memTable: memTable, runCollect: runCollect, errorAction: errorAction, ERROR_ACTIONS: ERROR_ACTIONS,
     BASE: BASE, OP_LIST: OP_LIST, OP_ATCH: OP_ATCH, OP_BSIS: OP_BSIS,
     DEFAULT_CONFIG: DEFAULT_CONFIG, LIST_COLUMNS: LIST_COLUMNS, HUMAN_COLUMNS: HUMAN_COLUMNS,

@@ -3,6 +3,9 @@ import { Gate, Pill, WhereBar } from "../components/flow";
 import { PageHeader } from "../components/ui";
 import { MATERIALS, CONFLICTS, DEDUP_LOG, canSeeDetail, type PersonaName } from "@/lib/demo/flow";
 
+/** 위치 칸 → 폴더 경로(⑤ 원본 폴더 탐색기로 연결) */
+const folderOf = (loc: string) => (loc.endsWith("/") ? loc.slice(0, -1) : loc.split("/").slice(0, -1).join("/"));
+
 export default async function Materials() {
   const { viewer, menu, access } = await menuAccess("materials");
   if (access.state !== "use") return <Gate title={menu.label} who={viewer.name} access={access} />;
@@ -28,19 +31,19 @@ export default async function Materials() {
           <span className="muted text-[12px]">{supplier ? `${me}님 담당 항목을 위에 표시합니다` : "각자 PC의 로컬 Claude가 자기 구역을 갱신하고, 서하늘 Claude가 루틴 마지막에 중복을 정리합니다"}</span>
         </div>
         <table className="grid">
-          <thead><tr><th>자료 이름</th><th>담당</th><th>쓰는 곳</th><th>민감도</th><th>상태</th><th>위치 (드라이브만)</th><th>비고</th></tr></thead>
+          <thead><tr><th>자료 이름</th><th>담당</th><th>쓰는 곳</th><th>민감도</th><th>상태</th><th>위치 (드라이브만 · 클릭하면 ⑤ 폴더)</th><th>비고</th></tr></thead>
           <tbody>
             {rows.map((m) => {
               const see = canSeeDetail(me, m);
               const mine = m.owner === me;
               return (
-                <tr key={m.id} className={mine && supplier ? "bg-sky-50/60" : ""}>
+                <tr key={m.id} id={m.id} className={`scroll-mt-4 target:bg-amber-100 ${mine && supplier ? "bg-sky-50/60" : ""}`}>
                   <td className="font-medium">{m.name}{mine && supplier ? <span className="ml-1 text-[11px] text-sky-700">내 담당</span> : null}</td>
                   <td className="whitespace-nowrap">{m.owner}</td>
                   <td className="text-[12px]">{m.usedFor}</td>
                   <td><Pill>{m.sensitivity}</Pill></td>
                   <td><Pill>{m.status}</Pill></td>
-                  <td className="text-[12px] break-all">{m.status === "로컬 PC에만 있음" ? <span className="text-stone-500">🔒 비공개 — 담당자 PC에만 있음{mine && supplier ? " (요청이 오면 드라이브에 업로드)" : ""}</span> : see ? m.location : <span className="text-stone-400">🔒 담당자·서하늘·대표만</span>}</td>
+                  <td className="text-[12px] break-all">{m.status === "로컬 PC에만 있음" ? <span className="text-stone-500">🔒 비공개 — 담당자 PC에만 있음{mine && supplier ? " (요청이 오면 드라이브에 업로드)" : ""}</span> : see ? (m.status === "Drive 업로드됨" ? <a className="text-[var(--accent)] hover:underline" href={`/originals#drive:${folderOf(m.location)}`} title="⑤ 원본 폴더에서 열기">📁 {m.location}</a> : m.location) : <span className="text-stone-400">🔒 담당자·서하늘·대표만</span>}</td>
                   <td className="text-[12px]">{see ? m.note ?? "" : ""}</td>
                 </tr>
               );

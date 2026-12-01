@@ -2,8 +2,9 @@
  * Apps Script 전용 — 시트 입출력·메뉴·트리거·사용법 탭. build.mjs 가 core.cjs 뒤에 붙여 dist/Code.gs 를 만든다.
  * 설치·인수인계 절차는 bid-collector/README.md, 담당자용 안내는 시트의 「사용법」 탭.
  */
-var TAB = { guide: "사용법", list: "공고목록", detail: "공고상세", atch: "첨부파일", excl: "제외공고", log: "수집로그", kw: "키워드" };
+var TAB = { guide: "사용법", list: "공고목록", detail: "공고상세", atch: "첨부파일", excl: "제외공고", log: "수집로그", kw: "키워드", result: "낙찰결과" };
 var PROP_KEY = "G2B_SERVICE_KEY";
+var PROP_BIZNO = "COMPANY_BIZNO"; // 우리 회사 사업자번호 — 「낙찰결과」에서 우리 순위·투찰 금액을 찾는 데 씀
 var PROP_LAST = "LAST_COLLECTED_AT";
 var PROP_OWNER = "TRIGGER_OWNER";
 var PROP_OWNER_AT = "TRIGGER_INSTALLED_AT";
@@ -15,7 +16,8 @@ var DAILY_PREFIX = "신규_";
 var EXCL_KEEP_DAYS = 7; // 「제외공고」는 수집일(마지막으로 조회된 날) 기준 오늘 포함 최근 7일치만 남긴다
 var STALE_DAYS = 2; // 이 기간 넘게 성공한 수집이 없으면 시트를 열 때 경고
 var DAY_MS = 24 * 60 * 60 * 1000;
-var AMOUNT_COLS = ["추정가격", "배정예산", "기초금액"];
+var AMOUNT_COLS = ["추정가격", "사업금액", "배정예산", "기초금액"];
+var RESULT_AMOUNT_COLS = ["사업금액", "우리 투찰금액", "낙찰금액"];
 var SCRIPT_COLS = BidCore.LIST_COLUMNS.map(function (c) { return c[0]; });
 
 var KW_LABELS = [
@@ -70,7 +72,7 @@ function setup() {
     list.getRange(1, 1, list.getMaxRows(), SCRIPT_COLS.length).protect().setWarningOnly(true)
       .setDescription("스크립트가 매일 덮어쓰는 칸입니다. 메모는 오른쪽 노란 칸에 쓰세요.");
   }
-  [[TAB.detail, ["bidNtceNo"]], [TAB.atch, BidCore.ATCH_COLUMNS], [TAB.excl, BidCore.EXCL_COLUMNS], [TAB.log, BidCore.LOG_COLUMNS]].forEach(function (x) {
+  [[TAB.detail, ["bidNtceNo"]], [TAB.atch, BidCore.ATCH_COLUMNS], [TAB.excl, BidCore.EXCL_COLUMNS], [TAB.log, BidCore.LOG_COLUMNS], [TAB.result, BidCore.RESULT_COLUMNS]].forEach(function (x) {
     var sh = getOrCreate(ss, x[0]);
     if (sh.getLastRow() === 0) {
       sh.getRange(1, 1, 1, x[1].length).setValues([x[1]]).setFontWeight("bold");
@@ -94,10 +96,10 @@ function setup() {
 function collect() {
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(10 * 1000)) return; // 다른 실행이 진행 중(자동 수집 계정이 둘이어도 중복 기록되지 않음)
-  var s;
+  var s, r;
   try {
     var ss = activeSheet();
-    if (!ss.getSheetByName(TAB.list)) setup();
+    if (!ss.getSheetByName(TAB.list) || !ss.getSheetByName(TAB.result)) setup(); // 「낙찰결과」 없이 설치된 시트도 탭을 만든다(있는 탭은 그대로)
     var props = PropertiesService.getScriptProperties();
     var key = props.getProperty(PROP_KEY);
     if (!key) throw new Error("스크립트 속성 " + PROP_KEY + " 가 비어 있습니다. 「사용법」 탭 '인증키 넣기/바꾸기' 참고.");
@@ -119,18 +121,22 @@ function collect() {
     repairFormulas(ss.getSheetByName(TAB.list), SCRIPT_COLS);
     [TAB.detail, TAB.atch, TAB.excl].forEach(function (n) { repairFormulas(ss.getSheetByName(n), null); });
     s = BidCore.runCollect({ http: http, key: key, config: readConfig(ss), from: from, to: now, now: now, tables: tables });
+    // 대표 Go 공고의 개찰·낙찰 결과(낙찰정보서비스). 실패해도 공고 수집 결과는 이미 기록됨
+    tables.result = sheetTable(ss.getSheetByName(TAB.result), { amountCols: RESULT_AMOUNT_COLS });
+    r = BidCore.runResults({ http: http, key: key, bizno: props.getProperty(PROP_BIZNO) || "", now: now, tables: tables });
     writeDailyTab(ss, s, now);
     pruneDailyTabs(ss, now);
     pruneExcluded(ss, now);
     // 오류가 없을 때만 다음 시작점을 옮긴다(실패한 구간은 다음 실행에서 다시 조회)
     if (!s.errors.length) props.setProperty(PROP_LAST, now.toISOString());
     writeStatus(ss);
-    ss.toast("통과 " + s.kept + " · 신규 " + s.isNew + " · 변경 " + s.changed + " · 마감 " + s.closed + (s.errors.length ? " · 오류 " + s.errors.length + "(수집로그 확인)" : ""), "공고 수집 완료", 8);
+    ss.toast("통과 " + s.kept + " · 신규 " + s.isNew + " · 변경 " + s.changed + " · 마감 " + s.closed + (s.errors.length ? " · 오류 " + s.errors.length + "(수집로그 확인)" : "") + (r && r.checked ? " · 낙찰결과 조회 " + r.checked : ""), "공고 수집 완료", 8);
   } finally {
     lock.releaseLock();
   }
   // 오류가 있으면 실패로 끝낸다 → 구글이 자동 수집 계정으로 실패 알림 메일을 보낸다(받은 결과는 이미 기록됨)
-  if (s && s.errors.length) throw new Error("공고 수집 중 오류 " + s.errors.length + "건\n" + s.errorText);
+  var errs = (s && s.errors.length ? "공고 수집 중 오류 " + s.errors.length + "건\n" + s.errorText : "") + (r && r.errors.length ? (s && s.errors.length ? "\n" : "") + "낙찰결과 조회 오류 " + r.errors.length + "건\n" + r.errorText : "");
+  if (errs) throw new Error(errs);
 }
 
 function installDailyTrigger() {
@@ -155,6 +161,7 @@ function showStatus() {
     "자동 수집 계정(마지막으로 켠 사람): " + (p.getProperty(PROP_OWNER) || "없음") + " · " + fmtLocal(p.getProperty(PROP_OWNER_AT)),
     "내 계정의 자동 수집: " + (mine ? "켜짐" : "꺼짐"),
     "인증키: " + (p.getProperty(PROP_KEY) ? "입력됨" : "비어 있음"),
+    "회사 사업자번호(낙찰결과용): " + (p.getProperty(PROP_BIZNO) ? "입력됨" : "비어 있음 — 「사용법」 탭 '낙찰결과' 참고"),
   ];
   try {
     var ui = SpreadsheetApp.getUi();
@@ -177,6 +184,12 @@ var GUIDE = [
   ["", "전체 누적 목록과 검토 기록은 「공고목록」 탭에 있습니다(공고상태 '신규'·'변경'으로 필터 가능)."],
   ["2", "검토 결과는 「공고목록」 오른쪽 노란 칸(1차 검토·메모·대표 Go/No-go·판단일)에만 씁니다. 회색 칸과 날짜별 탭은 스크립트가 매일 다시 씁니다."],
   ["3", "Claude 에서: \"공고 수집 시트에서 이번 주 신규 공고를 정리해 줘\" (Drive 커넥터가 이 시트를 읽습니다)"],
+  ["", ""],
+  ["■ 낙찰결과(대표 Go 공고)", ""],
+  ["무엇", "「공고목록」 노란 칸 '대표 Go/No-go'에 Go 라고 적은 공고는, 개찰일시가 지나면 매일 수집 때 나라장터 개찰·낙찰 결과를 「낙찰결과」 탭에 적습니다(참가 업체 수, 우리 개찰순위·투찰금액, 낙찰자·낙찰금액, 결과 초안)."],
+  ["결과(초안)", "선정(추정)·탈락(추정)은 낙찰자 사업자번호로 판단한 초안입니다. 협상계약은 개찰순위(가격 순)와 최종 결과가 다를 수 있으니 결과 통보로 확인하세요. 선정·탈락·유찰·투찰 기록 없음이 되면 다시 조회하지 않습니다(다시 보려면 그 줄을 지우세요)."],
+  ["처음 1번", "스크립트 속성에 COMPANY_BIZNO = 회사 사업자번호(숫자만 10자리)를 넣습니다. 넣는 곳은 아래 '인증키 넣기/바꾸기'와 같습니다. 비어 있으면 결과(초안)가 '사업자번호 미설정'으로 나옵니다."],
+  ["인증키", "같은 인증키로 공공데이터포털 '조달청_나라장터 낙찰정보서비스'도 활용 신청돼 있어야 합니다(오류 코드 20·30이면 확인)."],
   ["", ""],
   ["■ 키워드 바꾸기", ""],
   ["추가", "「키워드」 탭 맨 아래에 줄을 추가합니다. 구분은 조회어·포함(기술)·포함(교육)·포함분류·제외분류·제외어 중 하나."],
@@ -209,7 +222,7 @@ var GUIDE = [
   ["", ""],
   ["■ 하지 말 것", ""],
   ["-", "탭 이름 바꾸기, 「공고목록」 회색 칸의 열 이름 바꾸기·삭제(열 순서 바꾸기나 중간에 열 끼워 넣기는 괜찮습니다)."],
-  ["-", "「공고상세」「첨부파일」「제외공고」「수집로그」와 날짜별 「신규_…」 탭 편집(보기만). 날짜별 탭 이름도 바꾸지 마세요(7일 지나면 자동 삭제)."],
+  ["-", "「공고상세」「첨부파일」「제외공고」「수집로그」「낙찰결과」와 날짜별 「신규_…」 탭 편집(보기만). 날짜별 탭 이름도 바꾸지 마세요(7일 지나면 자동 삭제)."],
 ];
 
 function writeGuide(ss) {
