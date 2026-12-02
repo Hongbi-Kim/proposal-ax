@@ -10,27 +10,29 @@
 
 ---
 
-## 0. 김홍비 담당 최종 산출물 4개 — 현황 (2026-12-01)
+## 0. 김홍비 담당 최종 산출물 4개 — 현황 (2026-12-02)
 
 | # | 산출물 | 형태 | 상태 | 문서 |
 |---|---|---|---|---|
-| ① | **공고 수집** (F1) | Apps Script + 구글 시트 — 나라장터 입찰공고·낙찰정보 API | ✅ 운영 중 · 매일 오전 8~9시 자동 수집 · 12/01 사업금액 열·「낙찰결과」 탭 추가 [검증] | [bid-collector/README.md](bid-collector/README.md) |
-| ② | **필요 자료 원문 요청·취합** (F3, Skill C) | Claude Skill `material-request` | ✅ v0.4 · RFP 요구사항 표·마감 역산 일정·외부 강사 판단(S3) → 자료 목록(`01_자료정리문서`) 대조 → 공고 스페이스 📂 자료 요청 스레드에 자료별 @멘션 → 공고별 `요청기록` 시트(탭 5개)로 취합·다시 알림 · 구글챗 스페이스 MCP(문찬희) 나오기 전엔 복사용 문안 | [proposal-plugin · docs/자료요청.md](https://github.com/Hongbi-Kim/proposal-plugin/blob/master/docs/자료요청.md) |
-| ③ | **HWPX 제안서 작성** (F5) | Claude Skill `proposal-draft` + 로컬 MCP `hwpx-mcp` | ⚠️ v0.4 · 「RFP 요구사항」 탭으로 목차·배점 맞춤, 대표 보고는 ✅ 승인 스레드 · Claude Desktop 0~5단계 완주와 Windows 한글 실시간 방식은 실제 환경 확인 전 | [proposal-plugin · docs/제안서작성.md](https://github.com/Hongbi-Kim/proposal-plugin/blob/master/docs/제안서작성.md) |
-| ④ | **성과 환류** (F7, Skill D) | Claude Skill `performance-feedback` + 구글 시트 `05_성과문서` | ⚠️ v0.4 · 팀 템플릿 C-1~C-8 · 결과 입력은 구글챗 카드 대신 **Claude 채팅**(결과 알림 ①은 보류, Chat MCP 나온 뒤 조정) · `05_성과문서`는 이 Skill만 씀(No-go 포함) · Claude Desktop 실사용 확인 전 | [proposal-plugin · docs/성과환류.md](https://github.com/Hongbi-Kim/proposal-plugin/blob/master/docs/성과환류.md) |
+| ① | **공고 수집** (F1) | Apps Script + 구글 시트 — 나라장터 입찰공고·낙찰정보 API | ✅ 운영 중 · 매일 오전 8~9시 자동 수집 · 12/01 사업금액 열·「낙찰결과」 탭 추가 · **1주 실측: 조회 324건 → 제외 304건 → 남은 공고 20건**(제외 1위 운영·유지관리 49건, 수집 시트 기준) [검증] | [bid-collector/README.md](bid-collector/README.md) |
+| ② | **필요 자료 원문 요청·취합** (F3, Skill C) | Claude Skill `material-request` | ✅ v0.4.2 · 연습 공고 A-01로 Claude Desktop 실행 확인(12/02) [검증] · RFP 요구사항 표·마감 역산 일정·외부 강사 판단(S3) → 자료 목록(`01_자료정리문서`) 대조 → 공고 스페이스 📂 자료 요청 스레드에 자료별 @멘션 → 공고별 `요청기록` 시트(탭 5개)로 취합·다시 알림 · 구글챗 스페이스 MCP(문찬희) 나오기 전엔 복사용 문안 · 마감이 지난 공고는 연습용 기준일로 계산 | [proposal-plugin · docs/자료요청.md](https://github.com/Hongbi-Kim/proposal-plugin/blob/master/docs/자료요청.md) |
+| ③ | **HWPX 제안서 작성** (F5) | Claude Skill `proposal-draft` + 로컬 MCP `hwpx-mcp` | ✅ v0.4.2 · S6 초안 + **S7 검토·승인**(출처 점검·탈락 사유 재발 검사·값 충돌은 자료 담당자 확인·대표 승인 문안) · 연습 공고 A-01로 Claude Desktop에서 목차 → 업로드까지 실행, **함정 자료 평가 항목 18개 통과** [검증] — 값 충돌 담당자 확인·확정값 재사용·수정 로그 반영(v0.4.1)과 Windows 한글 실시간 방식은 미검토 · S6은 김홍비 구현본 채택(12/02) | [proposal-plugin · docs/제안서작성.md](https://github.com/Hongbi-Kim/proposal-plugin/blob/master/docs/제안서작성.md) |
+| ④ | **성과 환류** (F7, Skill D) | Claude Skill `performance-feedback` + 구글 시트 `05_성과문서` | ⚠️ v0.4.2 · 팀 템플릿 C-1~C-8 · 결과 입력은 구글챗 카드 대신 **Claude 채팅**(결과 알림 ①은 보류, Chat MCP 나온 뒤 조정) · `05_성과문서`는 이 Skill만 씀(No-go 포함) · Claude Desktop 실사용 확인 전 | [proposal-plugin · docs/성과환류.md](https://github.com/Hongbi-Kim/proposal-plugin/blob/master/docs/성과환류.md) |
 
-**Skill 3개와 한글 문서 도구(MCP)는 별도 레포 [proposal-plugin](https://github.com/Hongbi-Kim/proposal-plugin)에 있습니다(12/01 분리).** 설치 파일(`.skill`)은 그 레포의 Releases에서 받고(버전 태그를 올리면 자동 생성), 한글 문서 도구는 Claude Desktop Code 탭에서 채팅으로 설치합니다. 도구별 문서에 **실행하면서 확인할 것**과 **평가 항목**(함정 자료 포함)이 있습니다. 이 레포에는 공고 수집(①)·흐름 시연 사이트·과제 문서가 남습니다.
+**Skill 3개와 한글 문서 도구(MCP)는 별도 레포 [proposal-plugin](https://github.com/Hongbi-Kim/proposal-plugin)에 있습니다(12/01 분리).** 설치 파일(`.skill`)은 그 레포의 Releases에서 받고(버전 태그를 올리면 자동 생성), 한글 문서 도구는 Claude Desktop Code 탭에서 채팅으로 설치합니다. 도구별 문서에 **실행하면서 확인할 것**과 **평가 항목**(함정 자료 포함)이 있고, 실제 실행 결과(함정 자료 처리·초안 캡처)는 [proposal-plugin README 「실제 실행 결과」](https://github.com/Hongbi-Kim/proposal-plugin#실제-실행-결과--연습-공고-a-01-1202)에 있습니다. 이 레포에는 공고 수집(①)·흐름 시연 사이트·과제 문서가 남습니다.
 
-**12/01까지 정한 것**
+**12/02까지 정한 것**
 - 드라이브 폴더(유진님 기준 정의서 B-3 우선): `01_자료정리문서` · `02_자료/T1_증빙·T2_인사자료·T3_*` · `03_공고별/[공고번호]/공고원문·요청기록 시트·취합_T1·취합_T2·취합_T3·초안·최종본` · `04_회고` · `05_성과문서` — Skill은 처음에 root 링크를 받아 그 아래에서만 찾음. 받은 자료는 등급별 취합 폴더(T1 → 취합_T1, T2 → 취합_T2, T3·T4 → 취합_T3)
 - 자료 목록 = 팀 `01_자료정리문서`(「자료 목록」·「담당자」, asset_id·등급 T1~T4·위치·발급일·수급 경로) — Claude는 읽기만. 회신 기한 = 제출 마감 − 검토 2일 − 확보 소요일 − 1일
 - 구글챗 = 공고 1건 = 스페이스 1개(유진님 설계안). 자료 요청은 📂 스레드에 자료 1건 = 메시지 1개, 대표 보고는 ✅ 승인 스레드. 대표 Go 여부는 Skill이 묻지 않음(요청 = Go)
 - AI가 읽는 범위: T1 원본은 읽지 않고 담당자가 적은 값만 · T2는 해당 공고 투입 후보만(연락처·주소 제외) · 투자계약 자료는 제외
-- 제안서는 **HWPX 하나가 목차 → Lv1 → 초안으로 자람**. 출처는 한글 메모, `[미확보]`·`[건너뜀]`·`【사람 작성】` 표시. 팀 PC에 한글이 있다고 가정(웹 편집기·위독스는 라이선스 문제로 제외)
+- 제안서는 **HWPX 한 파일에 목차 → 방향 → 본문을 이어서 작성**. 출처는 한글 메모, `[미확보]`·`[건너뜀]`·`【사람 작성】` 표시. 한글 프로그램 없이도 MCP가 HWPX를 작성·수정(Mac·Windows). 웹 편집기·위독스는 라이선스 문제로 제외
+- 한글 MCP는 **보안 검토 후 공개 엔진(python-hwpx)만 채택**, 서버는 직접 작성(공개 MCP 서버의 URL 다운로드·외부 실행 기능 제외, 지정 폴더 하나만 접근)
+- 마감이 지난 공고(데모)는 원문을 고치지 않고 **연습용 기준일**로 기한을 계산(유진님 결정: 데모 기준일 설정값)
 - 사업금액 = **추정가격 + 부가세**(배정예산은 조달 수수료가 더해질 수 있어 쓰지 않음) [검증]
 - 결과 입력 질문을 줄이기 위해 낙찰정보 API로 참가업체수·개찰순위·투찰/낙찰 금액을 자동으로 채움 — 키는 Apps Script에만 두고 Skill은 시트만 읽음 [검증]
 - 탈락 사유 태그 R1~R9로 ⑥ 초안 옵션 → ⑦ 재발 검사 → ⑧ 회고를 연결
-- 흐름 시연 사이트(mock): `npm run dev` → ①~⑧ 화면, 위쪽 화살표로 단계 넘기기, 가상 드라이브 탐색기(요청기록 시트 탭·RFP 요구사항 미리보기 포함)
+- 흐름 시연 사이트(mock): `npm run dev` → ①~⑧ 화면, 위쪽 화살표로 단계 넘기기, 가상 드라이브 탐색기(요청기록 시트 탭·RFP 요구사항 미리보기 포함). ④ 자료 요청 / ④-2 요청 기록·취합(시트 · 취합 확인 탭)으로 나눔, 김홍비 담당 Skill·MCP 메뉴는 형광펜 표시
 
 ---
 
