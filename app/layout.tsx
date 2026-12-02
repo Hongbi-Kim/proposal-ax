@@ -32,6 +32,13 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               <div className="muted mt-1.5 text-[11px]">{viewer.duty}</div>
             </form>
 
+            <div className="mb-3 flex flex-col gap-0.5 border-b border-[var(--line)] pb-3">
+              <div className="muted px-2 text-[10px] font-semibold uppercase tracking-wide">플로우</div>
+              <a href="/flow" className="rounded px-2 py-1.5 font-semibold hover:bg-stone-100">프로젝트 플로우</a>
+              <a href="/flow/collect" className="rounded px-2 py-1.5 hover:bg-stone-100"><span className="rounded-sm bg-yellow-200 px-1 -mx-1 ring-1 ring-yellow-300">내 태스크 플로우</span></a>
+              <div className="muted mt-2 px-2 text-[10px] font-semibold uppercase tracking-wide">시연 화면 (역할별)</div>
+            </div>
+
             <nav className="flex flex-col gap-0.5">
               {groups.map((g) => (
                 <div key={g || "top"} className="mb-1">
