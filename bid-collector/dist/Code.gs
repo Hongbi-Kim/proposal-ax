@@ -542,7 +542,10 @@ var BidCore = (function () {
     return s;
   }
 
-  // ── 낙찰결과(대표 Go 공고의 개찰·낙찰) ─────────────────────
+  // ── 낙찰결과(우리가 투찰한 공고의 개찰·낙찰) ──────────────────
+  // 대상: 개찰일시가 지난 최근 RESULT_WINDOW_DAYS 일 공고 전부. 개찰 참가자 명단에 우리 사업자번호가 있으면 「낙찰결과」에 적는다.
+  //       (대표 Go/No-go 칸은 실제로 아무도 적지 않아서 기준으로 쓰지 않음. 칸에 Go 가 있으면 기간·투찰 여부와 상관없이 적음)
+  //       우리 투찰이 없는 공고는 「낙찰조회기록」에 한 줄만 남겨 다시 조회하지 않는다.
   // 조달청 나라장터 낙찰정보서비스 — 키는 입찰공고와 같은 포털 인증키(활용 신청 따로 필요)
   var SCS_BASE = "https://apis.data.go.kr/1230000/as/ScsbidInfoService";
   var OP_OPEN = "getOpengResultListInfoServc"; // 개찰 결과 목록: 진행상태·참가업체수
@@ -553,6 +556,9 @@ var BidCore = (function () {
     "낙찰자", "낙찰자 사업자번호", "낙찰금액", "낙찰률", "최종낙찰일", "결과(초안)", "확인일시"];
   var RESULT_DONE = ["선정(추정)", "탈락(추정)", "유찰", "투찰 기록 없음"]; // 이 상태면 다시 조회하지 않음
   var GO_COLUMN = "대표 Go/No-go";
+  var RESULT_WINDOW_DAYS = 30; // 개찰일시가 이 기간 안인 공고만 조회(나라장터 조회 횟수 제한)
+  var CHECK_COLUMNS = ["공고번호", "공고명", "개찰일시", "조회 결과", "확인일시"];
+  var CHECK_DONE = ["투찰 기록 없음", "유찰"];
 
   function scsUrl(op, key, no, extra) {
     var p = { serviceKey: key, type: "json", pageNo: 1, numOfRows: 10, inqryDiv: 4, bidNtceNo: no };
@@ -563,7 +569,7 @@ var BidCore = (function () {
   function isGo(v) { return /^go/i.test(trim(v)); }
 
   /** 공고 1건의 개찰·낙찰을 조회해 「낙찰결과」 한 줄의 값으로 만든다(사업자번호로 우리 행을 찾음) */
-  function fetchResult(http, key, bizno, no) {
+  function fetchResult(http, key, bizno, no, needWinIfNotMine) {
     var calls = 0;
     var open = parseResponse(http(scsUrl(OP_OPEN, key, no))); calls++;
     var o = open.items[0] || {};
@@ -578,8 +584,10 @@ var BidCore = (function () {
         if (page * RANK_PAGE >= rk.totalCount || !rk.items.length) break;
       }
     }
-    var win = parseResponse(http(scsUrl(OP_WIN, key, no))); calls++;
-    r.win = win.items[0] || null;
+    if (r.mine || needWinIfNotMine !== false) { // 우리 투찰이 없고 Go 도 아니면 낙찰 현황은 묻지 않음(조회 1번 절약)
+      var win = parseResponse(http(scsUrl(OP_WIN, key, no))); calls++;
+      r.win = win.items[0] || null;
+    }
     r.calls = calls;
     return r;
   }
@@ -593,18 +601,27 @@ var BidCore = (function () {
 
   /**
    * o = { http, key, bizno, now: Date, tables: { list, result, log } }
-   * 「공고목록」에서 대표 Go/No-go 가 Go 이고 개찰일시가 지난 공고만 조회한다. 확정된 결과는 다시 조회하지 않는다.
-   * → { targets, checked, updated, calls, errors[], errorText }
+   * o.tables.checked(「낙찰조회기록」, 없어도 됨) — 우리 투찰이 없던 공고 기록
+   * 「공고목록」에서 개찰일시가 지난 최근 30일 공고(또는 대표 Go/No-go = Go)를 조회해, 우리 투찰이 있으면 「낙찰결과」에 적는다.
+   * 확정된 결과·우리 투찰 없음으로 확인된 공고는 다시 조회하지 않는다. 사업자번호가 없으면 Go 공고만 조회한다.
+   * → { targets, checked, mine, notMine, updated, calls, errors[], errorText }
    */
   function runResults(o) {
     var T = o.tables;
     var bizno = digits(o.bizno);
     var nowStamp = fmtStamp(o.now);
-    var s = { targets: 0, checked: 0, updated: 0, appended: 0, calls: 0, errors: [], errorText: "" };
+    var fromStamp = fmtStamp(new Date(o.now.getTime() - RESULT_WINDOW_DAYS * 24 * 60 * 60 * 1000));
+    var s = { targets: 0, checked: 0, mine: 0, notMine: 0, updated: 0, appended: 0, calls: 0, errors: [], errorText: "" };
     var lh = T.list.header();
     var c = function (name) { return lh.indexOf(name); };
-    if (c(GO_COLUMN) < 0) return s;
+    if (c("공고번호") < 0 || c("개찰일시") < 0) return s;
     ensureColumns(T.result, RESULT_COLUMNS);
+    var done = {};
+    if (T.checked) {
+      var ch = ensureColumns(T.checked, CHECK_COLUMNS);
+      T.checked.rows().forEach(function (row) { if (CHECK_DONE.indexOf(str(row[ch.indexOf("조회 결과")])) >= 0) done[str(row[ch.indexOf("공고번호")])] = true; });
+    }
+    var checks = [];
     var rh = T.result.header();
     var prev = {};
     T.result.rows().forEach(function (row) { prev[str(row[rh.indexOf("공고번호")])] = str(row[rh.indexOf("결과(초안)")]); });
@@ -613,13 +630,24 @@ var BidCore = (function () {
     T.list.rows().forEach(function (row) {
       var no = str(row[c("공고번호")]);
       var openAt = str(row[c("개찰일시")]);
-      if (!no || !isGo(row[c(GO_COLUMN)]) || !openAt || openAt > nowStamp) return;
+      var go = c(GO_COLUMN) >= 0 && isGo(row[c(GO_COLUMN)]);
+      if (!no || !openAt || openAt > nowStamp) return;
+      if (!go && (openAt < fromStamp || !bizno)) return; // 사업자번호 없으면 우리 투찰을 알아볼 수 없음
       s.targets++;
-      if (RESULT_DONE.indexOf(prev[no]) >= 0) return;
+      if (RESULT_DONE.indexOf(prev[no]) >= 0 || (!go && done[no])) return;
       try {
-        var r = fetchResult(o.http, o.key, bizno, no);
+        var r = fetchResult(o.http, o.key, bizno, no, go);
         s.calls += r.calls;
         s.checked++;
+        if (!go && !r.mine) {
+          // 개찰 전이면 내일 다시. 개찰이 끝났는데 명단에 우리가 없으면 한 줄 남기고 끝
+          if (r.progress) {
+            s.notMine++;
+            checks.push([no, str(row[c("공고명")]), openAt, /유찰/.test(r.progress) ? "유찰" : "투찰 기록 없음", nowStamp]);
+          }
+          return;
+        }
+        if (r.mine) s.mine++;
         var m = r.mine || {};
         var w = r.win || {};
         var vals = {
@@ -637,6 +665,11 @@ var BidCore = (function () {
     });
     var key0 = rh.indexOf("공고번호");
     upsert(T.result, function (row) { return str(row[key0]); }, writes, s);
+    if (T.checked && checks.length) {
+      var ck = T.checked.header().indexOf("공고번호");
+      var ch2 = T.checked.header();
+      upsert(T.checked, function (row) { return str(row[ck]); }, checks.map(function (x) { return ch2.map(function (h) { return x[CHECK_COLUMNS.indexOf(h)] === undefined ? "" : x[CHECK_COLUMNS.indexOf(h)]; }); }), null);
+    }
 
     s.errorText = s.errors.map(function (e) { return "낙찰정보 " + e.query + ": " + e.error + " → " + errorAction(e.code); }).join("\n");
     if (T.log) {
@@ -646,7 +679,7 @@ var BidCore = (function () {
       if (rows.length) {
         var last = rows[rows.length - 1].slice();
         while (last.length < h.length) last.push("");
-        last[h.indexOf("낙찰조회")] = "Go " + s.targets + "건 중 조회 " + s.checked + " · 새로 " + s.appended + " · 갱신 " + s.updated + (bizno ? "" : " · 사업자번호 미설정") + (s.errors.length ? " · 오류 " + s.errors.length : "");
+        last[h.indexOf("낙찰조회")] = "대상 " + s.targets + " · 조회 " + s.checked + " · 우리 투찰 " + s.mine + " · 투찰 없음 " + s.notMine + " · 새로 " + s.appended + " · 갱신 " + s.updated + (bizno ? "" : " · 사업자번호 미설정(Go 공고만)") + (s.errors.length ? " · 오류 " + s.errors.length : "");
         T.log.update(rows.length - 1, last);
       }
     }
@@ -654,7 +687,7 @@ var BidCore = (function () {
   }
 
   return {
-    runResults: runResults, fetchResult: fetchResult, resultDraft: resultDraft, scsUrl: scsUrl, RESULT_COLUMNS: RESULT_COLUMNS, SCS_BASE: SCS_BASE,
+    runResults: runResults, fetchResult: fetchResult, resultDraft: resultDraft, scsUrl: scsUrl, RESULT_COLUMNS: RESULT_COLUMNS, CHECK_COLUMNS: CHECK_COLUMNS, SCS_BASE: SCS_BASE,
     memTable: memTable, runCollect: runCollect, errorAction: errorAction, ERROR_ACTIONS: ERROR_ACTIONS,
     BASE: BASE, OP_LIST: OP_LIST, OP_ATCH: OP_ATCH, OP_BSIS: OP_BSIS,
     DEFAULT_CONFIG: DEFAULT_CONFIG, LIST_COLUMNS: LIST_COLUMNS, HUMAN_COLUMNS: HUMAN_COLUMNS,
@@ -675,7 +708,7 @@ if (typeof module === "object" && module.exports) module.exports = BidCore;
  * Apps Script 전용 — 시트 입출력·메뉴·트리거·사용법 탭. build.mjs 가 core.cjs 뒤에 붙여 dist/Code.gs 를 만든다.
  * 설치·인수인계 절차는 bid-collector/README.md, 담당자용 안내는 시트의 「사용법」 탭.
  */
-var TAB = { guide: "사용법", list: "공고목록", detail: "공고상세", atch: "첨부파일", excl: "제외공고", log: "수집로그", kw: "키워드", result: "낙찰결과" };
+var TAB = { guide: "사용법", list: "공고목록", detail: "공고상세", atch: "첨부파일", excl: "제외공고", log: "수집로그", kw: "키워드", result: "낙찰결과", checked: "낙찰조회기록" };
 var PROP_KEY = "G2B_SERVICE_KEY";
 var PROP_BIZNO = "COMPANY_BIZNO"; // 우리 회사 사업자번호 — 「낙찰결과」에서 우리 순위·투찰 금액을 찾는 데 씀
 var PROP_LAST = "LAST_COLLECTED_AT";
@@ -745,7 +778,7 @@ function setup() {
     list.getRange(1, 1, list.getMaxRows(), SCRIPT_COLS.length).protect().setWarningOnly(true)
       .setDescription("스크립트가 매일 덮어쓰는 칸입니다. 메모는 오른쪽 노란 칸에 쓰세요.");
   }
-  [[TAB.detail, ["bidNtceNo"]], [TAB.atch, BidCore.ATCH_COLUMNS], [TAB.excl, BidCore.EXCL_COLUMNS], [TAB.log, BidCore.LOG_COLUMNS], [TAB.result, BidCore.RESULT_COLUMNS]].forEach(function (x) {
+  [[TAB.detail, ["bidNtceNo"]], [TAB.atch, BidCore.ATCH_COLUMNS], [TAB.excl, BidCore.EXCL_COLUMNS], [TAB.log, BidCore.LOG_COLUMNS], [TAB.result, BidCore.RESULT_COLUMNS], [TAB.checked, BidCore.CHECK_COLUMNS]].forEach(function (x) {
     var sh = getOrCreate(ss, x[0]);
     if (sh.getLastRow() === 0) {
       sh.getRange(1, 1, 1, x[1].length).setValues([x[1]]).setFontWeight("bold");
@@ -772,7 +805,7 @@ function collect() {
   var s, r;
   try {
     var ss = activeSheet();
-    if (!ss.getSheetByName(TAB.list) || !ss.getSheetByName(TAB.result)) setup(); // 「낙찰결과」 없이 설치된 시트도 탭을 만든다(있는 탭은 그대로)
+    if (!ss.getSheetByName(TAB.list) || !ss.getSheetByName(TAB.result) || !ss.getSheetByName(TAB.checked)) setup(); // 「낙찰결과」·「낙찰조회기록」 없이 설치된 시트도 탭을 만든다(있는 탭은 그대로)
     var props = PropertiesService.getScriptProperties();
     var key = props.getProperty(PROP_KEY);
     if (!key) throw new Error("스크립트 속성 " + PROP_KEY + " 가 비어 있습니다. 「사용법」 탭 '인증키 넣기/바꾸기' 참고.");
@@ -794,8 +827,9 @@ function collect() {
     repairFormulas(ss.getSheetByName(TAB.list), SCRIPT_COLS);
     [TAB.detail, TAB.atch, TAB.excl].forEach(function (n) { repairFormulas(ss.getSheetByName(n), null); });
     s = BidCore.runCollect({ http: http, key: key, config: readConfig(ss), from: from, to: now, now: now, tables: tables });
-    // 대표 Go 공고의 개찰·낙찰 결과(낙찰정보서비스). 실패해도 공고 수집 결과는 이미 기록됨
+    // 우리가 투찰한 공고의 개찰·낙찰 결과(낙찰정보서비스, 사업자번호로 찾음). 실패해도 공고 수집 결과는 이미 기록됨
     tables.result = sheetTable(ss.getSheetByName(TAB.result), { amountCols: RESULT_AMOUNT_COLS });
+    tables.checked = sheetTable(ss.getSheetByName(TAB.checked), {});
     r = BidCore.runResults({ http: http, key: key, bizno: props.getProperty(PROP_BIZNO) || "", now: now, tables: tables });
     writeDailyTab(ss, s, now);
     pruneDailyTabs(ss, now);
@@ -858,10 +892,12 @@ var GUIDE = [
   ["2", "검토 결과는 「공고목록」 오른쪽 노란 칸(1차 검토·메모·대표 Go/No-go·판단일)에만 씁니다. 회색 칸과 날짜별 탭은 스크립트가 매일 다시 씁니다."],
   ["3", "Claude 에서: \"공고 수집 시트에서 이번 주 신규 공고를 정리해 줘\" (Drive 커넥터가 이 시트를 읽습니다)"],
   ["", ""],
-  ["■ 낙찰결과(대표 Go 공고)", ""],
-  ["무엇", "「공고목록」 노란 칸 '대표 Go/No-go'에 Go 라고 적은 공고는, 개찰일시가 지나면 매일 수집 때 나라장터 개찰·낙찰 결과를 「낙찰결과」 탭에 적습니다(참가 업체 수, 우리 개찰순위·투찰금액, 낙찰자·낙찰금액, 결과 초안)."],
+  ["■ 낙찰결과(우리가 투찰한 공고)", ""],
+  ["무엇", "매일 수집 때, 개찰일시가 지난 최근 30일 공고의 개찰 참가자 명단에서 회사 사업자번호를 찾습니다. 우리가 투찰한 공고면 「낙찰결과」 탭에 결과를 적습니다(참가 업체 수, 우리 개찰순위·투찰금액, 낙찰자·낙찰금액, 결과 초안). 따로 표시할 칸은 없습니다."],
+  ["투찰 없음", "개찰이 끝났는데 명단에 우리가 없는 공고는 「낙찰조회기록」에 한 줄만 남기고 다시 조회하지 않습니다. 나라장터에서 확인이 안 되는 결과는 성과 환류 Skill이 서하늘님께 묻습니다."],
+  ["대표 Go", "「공고목록」 '대표 Go/No-go' 칸에 Go 라고 적은 공고는 기간·투찰 여부와 상관없이 「낙찰결과」에 적습니다(선택 — 안 적어도 됩니다)."],
   ["결과(초안)", "선정(추정)·탈락(추정)은 낙찰자 사업자번호로 판단한 초안입니다. 협상계약은 개찰순위(가격 순)와 최종 결과가 다를 수 있으니 결과 통보로 확인하세요. 선정·탈락·유찰·투찰 기록 없음이 되면 다시 조회하지 않습니다(다시 보려면 그 줄을 지우세요)."],
-  ["처음 1번", "스크립트 속성에 COMPANY_BIZNO = 회사 사업자번호(숫자만 10자리)를 넣습니다. 넣는 곳은 아래 '인증키 넣기/바꾸기'와 같습니다. 비어 있으면 결과(초안)가 '사업자번호 미설정'으로 나옵니다."],
+  ["처음 1번", "스크립트 속성에 COMPANY_BIZNO = 회사 사업자번호(숫자만 10자리)를 넣습니다. 넣는 곳은 아래 '인증키 넣기/바꾸기'와 같습니다. 비어 있으면 우리 투찰을 찾을 수 없어 Go 라고 적은 공고만 조회합니다('사업자번호 미설정')."],
   ["인증키", "같은 인증키로 공공데이터포털 '조달청_나라장터 낙찰정보서비스'도 활용 신청돼 있어야 합니다(오류 코드 20·30이면 확인)."],
   ["", ""],
   ["■ 키워드 바꾸기", ""],
@@ -895,7 +931,7 @@ var GUIDE = [
   ["", ""],
   ["■ 하지 말 것", ""],
   ["-", "탭 이름 바꾸기, 「공고목록」 회색 칸의 열 이름 바꾸기·삭제(열 순서 바꾸기나 중간에 열 끼워 넣기는 괜찮습니다)."],
-  ["-", "「공고상세」「첨부파일」「제외공고」「수집로그」「낙찰결과」와 날짜별 「신규_…」 탭 편집(보기만). 날짜별 탭 이름도 바꾸지 마세요(7일 지나면 자동 삭제)."],
+  ["-", "「공고상세」「첨부파일」「제외공고」「수집로그」「낙찰결과」「낙찰조회기록」과 날짜별 「신규_…」 탭 편집(보기만). 날짜별 탭 이름도 바꾸지 마세요(7일 지나면 자동 삭제)."],
 ];
 
 function writeGuide(ss) {
