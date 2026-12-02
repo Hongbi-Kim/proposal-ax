@@ -16,23 +16,24 @@ export default async function Verify() {
 
   const approval = (
     <section className="panel p-4 mb-4 space-y-2 bg-stone-50">
-      <div className="muted text-[11px]">구글챗 · 공고 스페이스 [A-01] › ✅ 승인 스레드 · Claude → @권도윤 <Pill>구글챗 스페이스 MCP — 개발 중</Pill></div>
-      <Chat from="Claude (구글챗)">
+      <div className="muted text-[11px]">구글챗 · 공고 채팅방 [A-01] › ✅ 승인 스레드 · 서하늘 계정으로 post_message → @권도윤 <Pill>chat-space MCP 연결</Pill></div>
+      <Chat from="서하늘 (구글챗 · Claude가 보냄)">
         <div className="font-semibold">✅ 초안 승인 요청 — @권도윤 대표님</div>
         <div className="mt-1">A-01 리빙랩 프로젝트 초안 v1 · <span className="font-mono text-[12px] text-[var(--accent)]">🔗 {DRIVE_LINK}</span></div>
         <div className="mt-1">출처 대조: 출처 없는 수치 <b>{unsourced}건</b>(통과). 전부 보실 필요 없이 아래 예외 {EXCEPTIONS.length}건만 봐 주세요.</div>
         <ol className="mt-1 list-decimal pl-5 text-[13px]">{EXCEPTIONS.map((e) => <li key={e.id}>{e.text} <span className="muted">(담당 {e.who})</span></li>)}</ol>
         <div className="mt-1 text-[12px]">📌 같은 유형 과거 이력: 1건 제출·0건 선정(2025-10, 3개사 중 2위). 그때 탈락 사유 R1 실적 구체성 → 이번엔 대상·기간·금액 기재 / R2 차별성 → 옵션마다 근거 자료 / R4 발주처 특성 → 아직 미반영(위 예외)</div>
+        <div className="mt-1 text-[12px] text-stone-600">이 글에 답장으로 번호를 적어 주세요: 1 승인 / 2 반려</div>
       </Chat>
       {isCeo ? (
         <div className="flex flex-wrap items-center gap-1 pl-1">
           <button className="btn btn-primary">예외 확인 · 승인</button>
           <button className="btn">거절 (의견만 보내기)</button>
-          <span className="muted text-[11px]">시연용 버튼 — 거절하면 이유만 서하늘에게 전달되고, 수정은 서하늘이 합니다</span>
+          <span className="muted text-[11px]">시연용 버튼 — 실제로는 답장에 번호(1 승인 · 2 반려)와 의견을 적고, Claude가 read_thread로 읽습니다. 반려하면 이유만 서하늘에게 전달되고, 수정은 서하늘이 합니다</span>
         </div>
       ) : null}
-      <Chat from="권도윤" side="right">예외 확인했어요. 신용평가랑 강사 프로필은 들어오는 대로 채우고, 공유회 계획은 Ⅴ에, 천안시 스마트도시 연계는 Ⅰ에 넣어 주세요. 승인합니다.</Chat>
-      <Chat from="Claude">승인을 기록했습니다. 승인본을 드라이브에 올렸습니다: <span className="font-mono text-[12px]">03_공고별/A-01/초안·최종본/A-01_제안서_초안_승인.hwpx</span>. 서하늘님께 대표님 의견 3건을 전달했습니다.</Chat>
+      <Chat from="권도윤 (답장)" side="right">1 — 예외 확인했어요. 신용평가랑 강사 프로필은 들어오는 대로 채우고, 공유회 계획은 Ⅴ에, 천안시 스마트도시 연계는 Ⅰ에 넣어 주세요. 승인합니다.</Chat>
+      <Chat from="Claude">승인 스레드에서 대표님 답장(1 승인)을 읽었습니다(read_thread). 승인을 기록했습니다. 승인본을 드라이브에 올렸습니다: <span className="font-mono text-[12px]">03_공고별/A-01/초안·최종본/A-01_제안서_초안_승인.hwpx</span>. 서하늘님께 대표님 의견 3건을 전달했습니다.</Chat>
     </section>
   );
 

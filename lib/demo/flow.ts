@@ -35,7 +35,7 @@ export const MENU: { key: MenuKey; href: string; label: string; group: string; w
   { key: "decide", href: "/decide", label: "② 참여 판단", group: "", where: "Claude 채팅 → 구글챗/이메일로 대표에게 전달" },
   { key: "materials", href: "/materials", label: "③ 자료 목록", group: "", where: "구글 드라이브 문서(시트) — 위치 칸은 드라이브에 올라간 것만" },
   { key: "agent", href: "/agent", label: "③ 로컬 Claude 갱신 루틴", group: "", where: "각자 PC의 Claude(사전 연동 폴더) → 자료 목록(드라이브)" },
-  { key: "requests", href: "/requests", label: "④ 자료 요청", group: "", where: "Claude 채팅 · 자료 요청 Skill(C) → 구글챗 공고 스페이스 📂 자료 요청 스레드(스페이스 MCP 개발 중)", mine: "자료 요청 Skill (material-request)" },
+  { key: "requests", href: "/requests", label: "④ 자료 요청", group: "", where: "Claude 채팅 · 자료 요청 Skill(C) → 구글챗 공고 채팅방 📂 자료 요청 스레드(chat-space MCP)", mine: "자료 요청 Skill (material-request)" },
   { key: "requestlog", href: "/requestlog", label: "④-2 요청 기록·취합", group: "", where: "구글 시트 03_공고별/[공고번호]/요청기록 (자료 요청 Skill이 만들고 고침) · Claude 채팅 \"자료 다 올라왔어?\"", mine: "자료 요청 Skill — 요청기록 시트 · 취합 확인 · 다시 알림" },
   { key: "originals", href: "/originals", label: "⑤ 원본 폴더", group: "", where: "구글 드라이브 권한 폴더" },
   { key: "draft", href: "/draft", label: "⑥ 초안 작성", group: "", where: "Claude 채팅 · 초안 작성 Skill + 한글 문서 도구(MCP) → 드라이브 초안·최종본 폴더", mine: "초안 작성 Skill (proposal-draft) + 한글 문서 도구 MCP (hwpx-mcp)" },

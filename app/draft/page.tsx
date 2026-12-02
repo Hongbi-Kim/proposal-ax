@@ -171,17 +171,17 @@ export default async function Draft() {
       <Chat from="Claude · 초안 작성 Skill">대표님께 보낼까요?</Chat>
       <Chat from="서하늘" side="right">그래</Chat>
       <Chat from="Claude · 초안 작성 Skill">
-        보고용 사본을 같은 폴더에 올리고, 공고 스페이스의 ✅ 승인 스레드에 대표님을 @멘션해 보냈습니다 <Pill>구글챗 스페이스 MCP — 개발 중</Pill>
+        보고용 사본을 같은 폴더에 올리고, 공고 스페이스의 ✅ 승인 스레드에 대표님을 @멘션해 보냈습니다(post_message, 답장 번호 1 승인 / 2 반려) <Pill>chat-space MCP 연결</Pill>
         <div className="mt-1 rounded border border-[var(--line)] bg-white p-2 text-[12px] whitespace-pre-wrap">{`✅ 초안 승인 요청
 @권도윤 대표님, [A-01] 제안서 초안 승인 요청드립니다. 서하늘 검토 완료.
 - 파일: ${UPLOAD_FOLDER}/${CEO_FILE}
 - 숫자·실적 대조 결과: 출처 없는 수치 0건 · 확인 필요 ${missing + skips + 2}건 ([미확보] ${missing} · [건너뜀] ${skips} · 사람 작성 2)
 - 과거 같은 유형 탈락 사유와 이번 대응: 2025-10 대학 교육 용역 탈락(R1·R2·R4) → R1 통과 · R2 예외 · R4 예외, 요구사항(R3) 2건 미대응
 - 전부 보실 필요 없이 아래만 봐 주세요: 발주처 특성(천안시 연계) 미반영 · 요구사항 미대응 2건(안전관리·결과 공유회) · 신용평가등급·추가 강사 미수령 · 리빙랩 직접 실적 없음`}
-          <div className="mt-2 flex gap-1"><span className="rounded border border-[var(--line)] bg-stone-50 px-2 py-0.5 text-[11px]">승인 (피드백 입력)</span><span className="rounded border border-[var(--line)] bg-stone-50 px-2 py-0.5 text-[11px]">반려</span></div>
+          <div className="mt-2 text-[11px] text-stone-600">이 글에 답장으로 번호를 적어 주세요: 1 승인 / 2 반려</div>
           <div className="muted mt-1 text-[11px]">T1 값(신용등급 등)은 메시지에 쓰지 않습니다 · 도구가 없거나 실패하면 &quot;보냈습니다&quot; 대신 복사용 문안을 줍니다</div>
         </div>
-        <div className="mt-1">대표님 답(승인·반려·피드백)이 오면 &quot;대표님 피드백 왔어&quot;라고 말씀해 주세요. 확인 포인트로 정리해 고치겠습니다.</div>
+        <div className="mt-1">대표님 답장(번호 + 의견)이 오면 &quot;대표님 피드백 왔어&quot;라고 말씀해 주세요. 승인 스레드를 read_thread로 읽어(대표님 답만) 확인 포인트로 정리해 고치겠습니다.</div>
       </Chat>
       <div className="muted pt-1 text-[11px]">드라이브 위치: root / 03_공고별 / [공고번호] / 초안·최종본 — 폴더가 없으면 Claude가 만들지 않고 사람에게 요청합니다(권한은 사람이 정함)</div>
     </section>

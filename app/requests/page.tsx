@@ -51,7 +51,7 @@ function SpaceMsg({ t, reply }: { t: Thread; reply?: string }) {
     <div className="rounded border border-[var(--line)] bg-white p-3">
       <div className="muted mb-1 text-[11px]">💬 {N.space} › 📂 자료 요청 스레드</div>
       <pre className="whitespace-pre-wrap font-sans text-[12px]">{t.text}</pre>
-      <div className="mt-2 flex flex-wrap gap-1">{t.buttons.map((b) => <span key={b} className={`rounded border px-2 py-0.5 text-[11px] ${reply === b ? "border-[var(--accent)] bg-[var(--accent)] text-white" : "border-[var(--line)] bg-stone-50"}`}>{b}</span>)}</div>
+      <div className="mt-2 text-[11px] text-stone-600">이 글에 답장으로 번호를 적어 주세요: {t.buttons.map((b, i) => <span key={b}>{i ? " / " : ""}<span className={reply === b ? "rounded bg-[var(--accent)] px-1 text-white" : ""}>{i + 1} {b}</span></span>)}</div>
     </div>
   );
 }
@@ -67,9 +67,9 @@ export default async function Requests() {
     const state = COLLECT_CHECK.filter((c) => c.owner === me);
     return (
       <div className="max-w-5xl">
-        <PageHeader title="④ 받은 자료 요청" desc="서하늘이 Claude(자료 요청 Skill)로 확인한 요청이 공고 구글챗 스페이스의 📂 자료 요청 스레드에 @멘션으로 옵니다. 자료 1건 = 스레드 1개. 파일은 스페이스가 아니라 안내된 드라이브 폴더에 올립니다." />
+        <PageHeader title="④ 받은 자료 요청" desc="서하늘이 Claude(자료 요청 Skill)로 확인한 요청이 공고 채팅방의 📂 자료 요청 스레드에 @멘션으로 옵니다(chat-space MCP). 자료 1건 = 스레드 1개. 답은 글에 답장으로 번호를 적습니다. 파일은 스페이스가 아니라 안내된 드라이브 폴더에 올립니다." />
         <WhereBar where={`구글챗 · ${N.space}`} who={viewer.name} note={access.note} />
-        <div className="mb-2 flex justify-end gap-1"><Pill>구글챗 스페이스 MCP — 개발 중</Pill></div>
+        <div className="mb-2 flex justify-end gap-1"><Pill>chat-space MCP 연결</Pill></div>
         {mine.length ? (
           <section className="grid gap-3 md:grid-cols-2 mb-4">
             {mine.map((t) => <SpaceMsg key={t.item} t={t} reply={state.find((c) => c.item === t.item)?.reply?.split(" (")[0]} />)}
@@ -82,7 +82,7 @@ export default async function Requests() {
               <thead><tr><th>자료</th><th>기한</th><th>내 답</th><th>상태</th><th>폴더 확인</th></tr></thead>
               <tbody>{state.map((c) => <tr key={c.item}><td className="font-medium">{c.item}</td><td>{c.due}</td><td className="text-[12px]">{c.reply}</td><td><Pill>{c.state}</Pill></td><td className="muted text-[12px]">{c.file ?? "-"}</td></tr>)}</tbody>
             </table>
-            <p className="muted mt-2 text-[12px]">버튼만 누르고 폴더에 파일이 없으면 &apos;받음&apos;이 되지 않습니다. T1·T2 자료는 등급별 취합 폴더(담당자·서하늘·대표만 열람)에만 올립니다.</p>
+            <p className="muted mt-2 text-[12px]">답장 번호만 보내고 폴더에 파일이 없으면 &apos;받음&apos;이 되지 않습니다. T1·T2 자료는 등급별 취합 폴더(담당자·서하늘·대표만 열람)에만 올립니다.</p>
           </section>
         ) : null}
       </div>
@@ -186,7 +186,7 @@ export default async function Requests() {
             <thead><tr><th>자료</th><th>@담당자</th><th>결과</th></tr></thead>
             <tbody>{THREADS.map((t) => <tr key={t.item}><td className="text-[12px]">{t.item}</td><td>{t.to}</td><td><Pill tone="green">보냄</Pill></td></tr>)}</tbody>
           </table>
-          <div className="muted mt-1 text-[11px]">구글챗 스페이스 MCP가 없거나 보내기가 실패하면 &quot;보냈습니다&quot; 대신 복사용 문안을 주고 &quot;📂 자료 요청 스레드에 붙여 넣어 주세요&quot;라고 안내합니다.</div>
+          <div className="muted mt-1 text-[11px]">chat-space 도구(find_bid_space → prepare_upload_folder → post_message)로 보냈고, 도구가 sent를 돌려준 건만 &quot;보냄&quot;입니다. 도구가 없거나 failed면 복사용 문안을 주고 &quot;📂 자료 요청 스레드에 붙여 넣어 주세요&quot;라고 안내합니다.</div>
         </Chat>
         <Chat from="Claude · 자료 요청 Skill">
           요청 기록을 <span className="font-mono text-[12px]">03_공고별/A-01/요청기록_A-01</span> 구글 시트로 만들었습니다(공고 하나에 시트 하나 — 다시 요청해도 이 시트에 행을 붙입니다).
@@ -204,7 +204,7 @@ export default async function Requests() {
       <PageHeader title="④ 자료 요청 (Skill C)" desc="공고번호만 말하면 Claude가 공고 수집 시트에서 RFP·공고문 링크를 찾아 읽고, RFP 요구사항·마감 역산 일정·외부 강사 판단과 함께 필요한 자료를 원문 위치와 함께 뽑아 자료 목록(01_자료정리문서)에서 담당자·등급·위치를 찾아 요청안을 만듭니다. 확인을 받으면 공고 구글챗 스페이스에 자료별로 @멘션해 보내고 요청기록 시트를 만듭니다. 시트와 취합 확인은 ④-2에서 봅니다." />
       <WhereBar where={menu.where} who={viewer.name} note={access.note} />
 
-      <div className="mb-2 flex justify-end gap-1"><Pill>Skill v0.4</Pill><Pill>구글챗 스페이스 MCP — 개발 중</Pill></div>
+      <div className="mb-2 flex justify-end gap-1"><Pill>Skill v0.5</Pill><Pill>chat-space MCP 연결</Pill></div>
       <Stepper labels={STEPS} gates={[3]} slides={[s12, s3, s3b, s3c, s4]} />
     </div>
   );
