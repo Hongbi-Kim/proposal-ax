@@ -6,6 +6,7 @@
 
 - 문서 기준: 문제지 + 26/11/24 현직자 인터뷰 + **11/25 팀 미팅 + 11/30 궁금해요 DB 확정 사항**
 - 최신 설계: TO-BE v10 · PRD v4 (개인 노션 페이지)
+- **제출 결과물**(발표자료 · 팀원별 기여 페이지 · Claude 플러그인 문서): [Google Drive 폴더](https://drive.google.com/drive/folders/1NXLilQSxWAGLizs3eswm7ZKU-O5nD6P-)
 - 표기 규칙: `[문제지]` 문제지 명시 · `[인터뷰]` 대상자 발화 · `[미팅]` 11/25 팀 미팅 결정 · `[검증]` 실제 연결 환경에서 확인 · `[미확인]` 확인 전 가설 — **근거 없는 수치 생성 금지**
 
 ---
@@ -15,9 +16,9 @@
 | # | 산출물 | 형태 | 상태 | 문서 |
 |---|---|---|---|---|
 | ① | **공고 수집** (F1) | Apps Script + 구글 시트 — 나라장터 입찰공고·낙찰정보 API | ✅ 운영 중 · 매일 오전 8~9시 자동 수집 · 12/01 사업금액 열·「낙찰결과」 탭 추가 · **1주 실측: 조회 324건 → 제외 304건 → 남은 공고 20건**(제외 1위 운영·유지관리 49건, 수집 시트 기준) [검증] | [bid-collector/README.md](bid-collector/README.md) |
-| ② | **필요 자료 원문 요청·취합** (F3, Skill C) | Claude Skill `material-request` | ✅ v0.4.2 · 연습 공고 A-01로 Claude Desktop 실행 확인(12/02) [검증] · RFP 요구사항 표·마감 역산 일정·외부 강사 판단(S3) → 자료 목록(`01_자료정리문서`) 대조 → 공고 스페이스 📂 자료 요청 스레드에 자료별 @멘션 → 공고별 `요청기록` 시트(탭 5개)로 취합·다시 알림 · 구글챗 스페이스 MCP(문찬희) 나오기 전엔 복사용 문안 · 마감이 지난 공고는 연습용 기준일로 계산 | [proposal-plugin · docs/자료요청.md](https://github.com/Hongbi-Kim/proposal-plugin/blob/master/docs/자료요청.md) |
-| ③ | **HWPX 제안서 작성** (F5) | Claude Skill `proposal-draft` + 로컬 MCP `hwpx-mcp` | ✅ v0.4.2 · S6 초안 + **S7 검토·승인**(출처 점검·탈락 사유 재발 검사·값 충돌은 자료 담당자 확인·대표 승인 문안) · 연습 공고 A-01로 Claude Desktop에서 목차 → 업로드까지 실행, **함정 자료 평가 항목 18개 통과** [검증] — 값 충돌 담당자 확인·확정값 재사용·수정 로그 반영(v0.4.1)과 Windows 한글 실시간 방식은 미검토 · S6은 김홍비 구현본 채택(12/02) | [proposal-plugin · docs/제안서작성.md](https://github.com/Hongbi-Kim/proposal-plugin/blob/master/docs/제안서작성.md) |
-| ④ | **성과 환류** (F7, Skill D) | Claude Skill `performance-feedback` + 구글 시트 `05_성과문서` | ⚠️ v0.4.2 · 팀 템플릿 C-1~C-8 · 결과 입력은 구글챗 카드 대신 **Claude 채팅**(결과 알림 ①은 보류, Chat MCP 나온 뒤 조정) · `05_성과문서`는 이 Skill만 씀(No-go 포함) · Claude Desktop 실사용 확인 전 | [proposal-plugin · docs/성과환류.md](https://github.com/Hongbi-Kim/proposal-plugin/blob/master/docs/성과환류.md) |
+| ② | **필요 자료 원문 요청·취합** (F3, Skill C) | Claude Skill `material-request` | ✅ v0.5.3 · 연습 공고 A-01로 Claude Desktop 실행 확인(12/02) [검증] · RFP 요구사항 표·마감 역산 일정·외부 강사 판단(S3) → 자료 목록(`01_자료정리문서`) 대조 → 공고 스페이스 📂 자료 요청 스레드에 자료별 @멘션 → 공고별 `요청기록` 시트(탭 5개)로 취합·다시 알림 · 구글챗 스페이스 MCP(문찬희) 나오기 전엔 복사용 문안 · 마감이 지난 공고는 연습용 기준일로 계산 | [proposal-plugin · docs/자료요청.md](https://github.com/Hongbi-Kim/proposal-plugin/blob/master/docs/자료요청.md) |
+| ③ | **HWPX 제안서 작성** (F5) | Claude Skill `proposal-draft` + 로컬 MCP `hwpx-mcp` | ✅ v0.5.3 · S6 초안 + **S7 검토·승인**(출처 점검·탈락 사유 재발 검사·값 충돌은 자료 담당자 확인·대표 승인 문안) · 연습 공고 A-01로 Claude Desktop에서 목차 → 업로드까지 실행, **함정 자료 17개 모두 통과** [검증] — 값 충돌 담당자 확인·확정값 재사용·수정 로그 반영(v0.4.1)과 Windows 한글 실시간 방식은 미검토 · S6은 김홍비 구현본 채택(12/02) | [proposal-plugin · docs/제안서작성.md](https://github.com/Hongbi-Kim/proposal-plugin/blob/master/docs/제안서작성.md) |
+| ④ | **성과 환류** (F7, Skill D) | Claude Skill `performance-feedback` + 구글 시트 `05_성과문서` | ⚠️ v0.5.3 · 팀 템플릿 C-1~C-8 · 결과 입력은 구글챗 카드 대신 **Claude 채팅**(결과 알림 ①은 보류, Chat MCP 나온 뒤 조정) · `05_성과문서`는 이 Skill만 씀(No-go 포함) · Claude Desktop 실사용 확인 전 | [proposal-plugin · docs/성과환류.md](https://github.com/Hongbi-Kim/proposal-plugin/blob/master/docs/성과환류.md) |
 
 **Skill 3개와 한글 문서 도구(MCP)는 별도 레포 [proposal-plugin](https://github.com/Hongbi-Kim/proposal-plugin)에 있습니다(12/01 분리).** 설치 파일(`.skill`)은 그 레포의 Releases에서 받고(버전 태그를 올리면 자동 생성), 한글 문서 도구는 Claude Desktop Code 탭에서 채팅으로 설치합니다. 도구별 문서에 **실행하면서 확인할 것**과 **평가 항목**(함정 자료 포함)이 있고, 실제 실행 결과(함정 자료 처리·초안 캡처)는 [proposal-plugin README 「실제 실행 결과」](https://github.com/Hongbi-Kim/proposal-plugin#실제-실행-결과--연습-공고-a-01-1202)에 있습니다. 이 레포에는 공고 수집(①)·흐름 시연 사이트·과제 문서가 남습니다.
 
