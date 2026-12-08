@@ -16,7 +16,7 @@ export default async function Materials() {
   const count = (s: string) => MATERIALS.filter((m) => m.status === s).length;
   return (
     <div className="max-w-6xl">
-      <PageHeader title="③ 자료 목록 (01_자료정리문서)" desc="팀 자료 원장입니다(Claude는 읽기만). 목록에는 항목명·담당자·쓰는 곳·위치만 적습니다. 위치 칸에는 드라이브에 올라간 것만 적고, 담당자 PC에만 있는 자료는 경로를 적지 않습니다(비공개). 상세 내용과 원본은 Drive 권한 폴더에만 둡니다. 출처 없는 항목은 등록하지 않습니다." />
+      <PageHeader title="③ 자료 목록 (01_자료정리문서)" desc="팀 자료 원장입니다. Claude는 읽기만 합니다." points={["목록에는 항목명·담당자·쓰는 곳·위치만 적습니다. 상세 내용과 원본은 드라이브 권한 폴더에만 둡니다.", "위치 칸에는 드라이브에 올라간 것만 적습니다. 담당자 PC에만 있는 자료는 경로를 적지 않습니다(비공개).", "출처 없는 항목은 등록하지 않습니다."]} />
       <WhereBar where={menu.where} who={viewer.name} note={access.note} />
 
       <p className="muted mb-2 text-[12px]">등급(팀 기준): <b>T1</b> 제한(신용·재무·인감·완납) · <b>T2</b> 개인정보(이력서·재직·4대보험) · <b>T3</b> 사내(실적증명·인증 사본·커리큘럼·지난 제안서) · <b>T4</b> 공개(회사소개서·공고문). ID는 구글챗 요청 메시지에 쓰는 자료 목록 ID입니다.</p>

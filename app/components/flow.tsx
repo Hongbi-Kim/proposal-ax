@@ -32,14 +32,23 @@ export function Pill({ children, tone }: { children: string; tone?: keyof typeof
   );
 }
 
-/** 이 화면이 실제로는 어디에서 일어나는지 */
+/** 이 화면이 실제로는 어디에서 일어나는지 — "→"로 이어진 경로를 단계로 나눠 보여 준다 */
 export function WhereBar({ where, note, who }: { where: string; note?: string; who: string }) {
+  const steps = where.split(/\s*→\s*/).filter(Boolean);
   return (
-    <div className="mb-4 flex flex-wrap items-center gap-2 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-[12px] text-sky-900">
-      <span className="font-semibold">실제 위치</span><span>{where}</span>
-      <span className="text-sky-300">|</span>
-      <span>{who}{note ? ` — ${note}` : ""}</span>
-    </div>
+    <dl className="mb-5 grid max-w-5xl grid-cols-[auto_1fr] items-start gap-x-4 gap-y-2 rounded-lg border border-[var(--line)] bg-white px-4 py-3 text-[12.5px]">
+      <dt className="pt-0.5 font-semibold text-stone-500">실제로 하는 곳</dt>
+      <dd className="flex flex-wrap items-center gap-1.5">
+        {steps.map((s, i) => (
+          <span key={i} className="inline-flex items-center gap-1.5">
+            {i > 0 ? <span aria-hidden className="text-stone-400">→</span> : null}
+            <span className="rounded-md bg-stone-100 px-2 py-0.5 text-stone-800">{s}</span>
+          </span>
+        ))}
+      </dd>
+      <dt className="font-semibold text-stone-500">{who}의 역할</dt>
+      <dd className="text-stone-700">{note ?? "—"}</dd>
+    </dl>
   );
 }
 
@@ -51,7 +60,7 @@ export function Gate({ title, who, access }: { title: string; who: string; acces
       <div className="panel mt-4 p-5">
         <div className="text-[15px] font-semibold">{access.state === "locked" ? "🔒 접근할 수 없는 메뉴입니다" : "– 담당 업무가 아닌 메뉴입니다"}</div>
         <p className="muted mt-2 text-[13px]">{who}: {access.reason}</p>
-        <p className="muted mt-3 text-[12px]">왼쪽 메뉴의 회색 항목은 이 역할에서 쓰지 않는 단계입니다. 위에서 사용자를 바꾸면 다른 역할의 화면을 볼 수 있습니다.</p>
+        <p className="muted mt-3 text-[12px]">왼쪽 메뉴에서 「담당 아님」·「권한 없음」이 붙은 항목은 이 역할에서 쓰지 않는 단계입니다. 위에서 사용자를 바꾸면 다른 역할의 화면을 볼 수 있습니다.</p>
       </div>
     </div>
   );

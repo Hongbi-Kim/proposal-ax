@@ -150,7 +150,7 @@ export default async function Retro() {
 
   return (
     <div className="max-w-6xl">
-      <PageHeader title="⑧ 회고·환류 (성과 환류 Skill)" desc="결과가 나오면 서하늘이 Claude 채팅에서 말합니다. Skill이 「낙찰결과」(낙찰정보 API) 값을 먼저 채우고 없는 것만 묻습니다. 평가 의견과 수정 내용을 태그로 05_성과문서 시트(팀 템플릿 C-1~C-8)에 쌓고, 다음 공고의 초안·승인에 다시 넣습니다." />
+      <PageHeader title="⑧ 회고·환류 (성과 환류 Skill)" desc="결과가 나오면 서하늘이 Claude 채팅에서 말하고, 평가에서 배운 점을 다음 공고에 다시 씁니다." points={["Skill이 「낙찰결과」(낙찰정보 API) 값을 먼저 채우고, 없는 것만 묻습니다.", "평가 의견과 수정 내용을 태그로 05_성과문서 시트(팀 템플릿 C-1~C-8)에 쌓습니다.", "쌓인 내용은 다음 공고의 초안·승인 단계에 다시 들어갑니다."]} />
       <WhereBar where="Claude 채팅(성과 환류 Skill) + 05_성과문서 시트" who={viewer.name} note={isHaneul ? "결과 · 태그 확인" : access.note ?? "열람"} />
       <div className="mb-2 flex justify-end gap-1"><Pill>Skill v0.4</Pill></div>
       <Stepper labels={FB_STEPS} gates={FB_GATES} slides={[s1, s2, s3, s4, s5]} />

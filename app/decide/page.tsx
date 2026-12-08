@@ -11,7 +11,7 @@ export default async function Decide() {
   const waiting = rows.filter((r) => r.d.first.pick && !r.d.final);
   return (
     <div className="max-w-5xl">
-      <PageHeader title="② 참여 판단 (2단계)" desc="서하늘이 1차로 추리고, 대표가 최종 Go/No-go를 정합니다. AI는 요약·준비 부담·Fit 근거만 제시하고 결정하지 않습니다." />
+      <PageHeader title="② 참여 판단" desc="참여 여부는 두 단계로 정합니다. AI는 요약·준비 부담·Fit 근거만 내고, 결정은 사람이 합니다." points={["1차: 서하늘이 추립니다.", "최종: 대표가 Go/No-go를 정합니다."]} />
       <WhereBar where={menu.where} who={viewer.name} note={access.note} />
 
       <section className="panel p-4 mb-4 space-y-2 bg-stone-50">

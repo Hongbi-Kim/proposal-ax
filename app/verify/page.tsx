@@ -39,7 +39,7 @@ export default async function Verify() {
 
   return (
     <div className="max-w-5xl">
-      <PageHeader title="⑦ 검수·승인" desc="초안의 수치를 드라이브 원본과 대조합니다(출처 없는 수치 0건 = 통과). 대표에게는 구글챗으로 '승인 건' 알림과 드라이브 링크를 보내고, 대표는 전체가 아니라 예외만 보고 승인합니다(1~2일 → 수십 분)." />
+      <PageHeader title="⑦ 검수·승인" desc="초안의 수치를 드라이브 원본과 대조한 뒤, 대표는 예외만 보고 승인합니다(1~2일 → 수십 분)." points={["통과 기준: 출처 없는 수치 0건", "대표에게는 구글챗으로 승인 요청과 드라이브 링크를 보냅니다."]} />
       <WhereBar where={menu.where} who={viewer.name} note={access.note} />
 
       <div className="mb-4 grid grid-cols-2 gap-2 md:grid-cols-4">

@@ -38,7 +38,7 @@ export function Section({ title, desc, children, right }: { title: string; desc?
       <div className="flex items-start justify-between gap-4 mb-3">
         <div>
           <h2 className="text-[15px] font-semibold">{title}</h2>
-          {desc ? <p className="muted text-[12px] mt-0.5">{desc}</p> : null}
+          {desc ? <p className="muted mt-1 text-[12px] leading-relaxed">{desc}</p> : null}
         </div>
         {right}
       </div>
@@ -47,11 +47,19 @@ export function Section({ title, desc, children, right }: { title: string; desc?
   );
 }
 
-export function PageHeader({ title, desc }: { title: string; desc?: ReactNode }) {
+/** 화면 제목 — desc는 한두 문장, 단계·규칙은 points로 나눠 적는다 */
+export function PageHeader({ title, desc, points }: { title: string; desc?: ReactNode; points?: ReactNode[] }) {
   return (
-    <header className="mb-4">
-      <h1 className="text-xl font-bold">{title}</h1>
-      {desc ? <p className="muted text-[13px] mt-1">{desc}</p> : null}
+    <header className="mb-5 max-w-3xl">
+      <h1 className="text-[22px] font-bold tracking-tight">{title}</h1>
+      {desc ? <p className="mt-1.5 text-[14px] leading-relaxed text-stone-600">{desc}</p> : null}
+      {points?.length ? (
+        <ul className="mt-2 space-y-1 text-[13px] leading-relaxed text-stone-600">
+          {points.map((p, i) => (
+            <li key={i} className="flex gap-2"><span aria-hidden className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-stone-400" /><span>{p}</span></li>
+          ))}
+        </ul>
+      ) : null}
     </header>
   );
 }

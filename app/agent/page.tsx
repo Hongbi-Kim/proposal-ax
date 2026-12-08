@@ -12,7 +12,7 @@ export default async function LocalClaude() {
   const pcOnly = mine.filter((m) => m.status === "로컬 PC에만 있음").length;
   return (
     <div className="max-w-5xl">
-      <PageHeader title="③ 로컬 Claude 갱신 루틴" desc="별도 프로그램이 아니라 각자 PC에서 쓰는 Claude입니다. 담당자가 미리 연동해 둔 폴더만 읽고, 자료 목록의 '내 구역'만 갱신합니다. 중복 제거는 루틴 마지막에 서하늘 Claude가 합니다." />
+      <PageHeader title="③-2 PC별 자료 갱신" desc="별도 프로그램이 아니라 각자 PC에서 쓰는 Claude가 자료 목록을 갱신합니다." points={["담당자가 미리 연동해 둔 폴더만 읽습니다.", "자료 목록에서 자기 담당 구역만 고칩니다.", "중복 제거는 루틴 마지막에 서하늘의 Claude가 합니다."]} />
       <WhereBar where={menu.where} who={viewer.name} note={access.note} />
 
       <section className="panel p-4 mb-4">

@@ -45,7 +45,7 @@ export default async function Originals() {
 
   return (
     <div className="max-w-6xl">
-      <PageHeader title="⑤ 원본 폴더" desc="PC끼리 파일을 직접 보낼 수 없어서 모든 원본은 Drive를 거칩니다. 회사 공통 자료는 02_자료, 공고마다 받은 자료는 03_공고별/[공고번호]의 등급별 취합 폴더, 초안은 초안·최종본 폴더에 둡니다. T1·T2 폴더는 담당자·서하늘·대표만 열 수 있습니다." />
+      <PageHeader title="⑤ 원본 폴더" desc="PC끼리 파일을 직접 보낼 수 없어서 모든 원본은 구글 드라이브를 거칩니다." points={["회사 공통 자료 → 02_자료", "공고마다 받은 자료 → 03_공고별/[공고번호]의 등급별 취합 폴더", "초안 → 초안·최종본 폴더", "T1·T2 폴더는 담당자·서하늘·대표만 열 수 있습니다."]} />
       <WhereBar where={menu.where} who={viewer.name} note={access.note} />
       <DriveExplorer folders={folders} materials={materials} offDrive={offDrive} me={me} />
       <p className="muted mt-3 text-[12px]">원본 문서는 외부 클라우드에 따로 올리지 않고 Drive 권한 폴더에만 둡니다. <Pill>T1</Pill> 신용·매출·인증 서류(AI는 원본을 읽지 않고 담당자가 적은 값만), <Pill>T2</Pill> 이력서(투입 후보만, 연락처·주소 제외). 왼쪽 위 사용자를 바꾸면 그 사람 권한으로 보입니다.</p>

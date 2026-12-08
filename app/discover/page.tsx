@@ -24,7 +24,7 @@ export default async function Discover() {
   const shown = B.list.slice(0, 12);
   return (
     <div className="max-w-6xl">
-      <PageHeader title="① 공고 탐색·추천" desc="나라장터 공고를 매일 아침 구글 시트에 자동으로 모으고(공고 수집), 그 시트를 Claude가 읽어 추천안을 만듭니다(Skill A). 결과는 잘라내지 않고 전부 보여 줍니다." />
+      <PageHeader title="① 공고 탐색·추천" desc="나라장터 공고를 매일 아침 자동으로 모으고, Claude가 그중 맞는 공고를 추천합니다." points={["공고 수집: 매일 오전 8~9시 구글 시트에 자동으로 쌓입니다(Apps Script).", "공고 추천(Skill A): Claude가 그 시트를 읽어 추천안을 만듭니다. 결과는 잘라내지 않고 전부 보여 줍니다."]} />
       <WhereBar where={menu.where} who={viewer.name} note={access.note} />
 
       {/* ── 공고 수집 (실제 운영) ── */}

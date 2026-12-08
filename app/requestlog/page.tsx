@@ -45,7 +45,7 @@ export default async function RequestLog() {
 
   return (
     <div className="max-w-6xl">
-      <PageHeader title="④-2 요청 기록·취합 (Skill C)" desc="④에서 요청을 보내면 자료 요청 Skill이 공고 폴더에 요청기록 시트를 하나 만듭니다(탭 5개: 요약 · RFP 요구사항 · 일정 · 필요 자료 · 요청 기록). 서하늘이 &apos;자료 다 올라왔어?&apos;라고 하면 취합 폴더와 스레드 답을 맞춰 보고 이 시트의 상태 칸만 고치며, 기한이 다가오거나 지난 자료는 다시 알림을 보냅니다." />
+      <PageHeader title="④-2 요청 기록·취합 (Skill C)" desc="④에서 요청을 보내면 자료 요청 Skill이 공고 폴더에 요청기록 시트를 만들고, 취합 상황을 이 시트에 적습니다." points={["시트 탭 5개: 요약 · RFP 요구사항 · 일정 · 필요 자료 · 요청 기록", "서하늘이 「자료 다 올라왔어?」라고 하면 취합 폴더와 스레드 답을 맞춰 보고 상태 칸만 고칩니다.", "기한이 다가오거나 지난 자료는 다시 알림을 보냅니다."]} />
       <WhereBar where={menu.where} who={viewer.name} note={access.note} />
       <div className="mb-2 flex justify-end gap-1"><Pill>Skill v0.4</Pill></div>
 

@@ -200,8 +200,8 @@ export default async function Draft() {
 
   return (
     <div className="max-w-5xl">
-      <PageHeader title="⑥ 초안 작성 (컨펌 게이트)" desc="AI가 처음부터 끝까지 혼자 쓰지 않습니다. 목차·방향 옵션 → Lv1 방향을 서하늘과 맞춘 뒤에만 본문을 쓰고, 다 쓴 다음 판단이 필요한 점을 모아 묻습니다. 결과는 한글 파일(HWPX) 하나에 계속 채워집니다." />
-      <WhereBar where={menu.where} who={viewer.name} note="Claude 채팅 + 초안 작성 Skill + 한글 문서 도구(PC) · 자료 내용은 시연용 가짜 값" />
+      <PageHeader title="⑥ 초안 작성 (컨펌 게이트)" desc="AI가 처음부터 끝까지 혼자 쓰지 않고, 중간중간 서하늘의 확인을 받습니다. 결과는 한글 파일(HWPX) 하나에 계속 채워집니다." points={["목차·방향 옵션을 먼저 내고, Lv1 방향을 서하늘과 맞춘 뒤에만 본문을 씁니다.", "다 쓴 다음 판단이 필요한 점을 모아 한 번에 묻습니다."]} />
+      <WhereBar where={menu.where} who={viewer.name} note={`${access.note ?? "작성 · 방향 결정"} (자료 내용은 시연용 가짜 값)`} />
       <Stepper labels={[...DRAFT_STEPS.map((s) => s.label), "참고: AI 초안 비교"]} gates={DRAFT_GATES} slides={[s0, s1, s2, s3, s4, s5, s6]} />
     </div>
   );

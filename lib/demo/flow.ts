@@ -29,18 +29,18 @@ export type MenuKey =
 /** use = 사용, locked = 권한상 접근 불가, idle = 담당 업무 아님 */
 export type MenuState = { state: "use"; note?: string } | { state: "locked" | "idle"; reason: string };
 
-/** mine: 김홍비가 만든 Skill·MCP·수집기가 들어가는 메뉴(사이드바 형광펜) */
+/** mine: 김홍비가 만든 Skill·MCP·수집기가 들어가는 메뉴(사이드바에는 표시하지 않음, 기록용) */
 export const MENU: { key: MenuKey; href: string; label: string; group: string; where: string; mine?: string }[] = [
-  { key: "discover", href: "/discover", label: "① 공고 탐색·추천", group: "", where: "구글 시트(공고 수집, 매일 8~9시 자동) → Claude 채팅 · 공고 추천 Skill", mine: "공고 수집 Apps Script (추천 Skill A는 문찬희)" },
-  { key: "decide", href: "/decide", label: "② 참여 판단", group: "", where: "Claude 채팅 → 구글챗/이메일로 대표에게 전달" },
-  { key: "materials", href: "/materials", label: "③ 자료 목록", group: "", where: "구글 드라이브 문서(시트) — 위치 칸은 드라이브에 올라간 것만" },
-  { key: "agent", href: "/agent", label: "③ 로컬 Claude 갱신 루틴", group: "", where: "각자 PC의 Claude(사전 연동 폴더) → 자료 목록(드라이브)" },
-  { key: "requests", href: "/requests", label: "④ 자료 요청", group: "", where: "Claude 채팅 · 자료 요청 Skill(C) → 구글챗 공고 채팅방 📂 자료 요청 스레드(chat-space MCP)", mine: "자료 요청 Skill (material-request)" },
-  { key: "requestlog", href: "/requestlog", label: "④-2 요청 기록·취합", group: "", where: "구글 시트 03_공고별/[공고번호]/요청기록 (자료 요청 Skill이 만들고 고침) · Claude 채팅 \"자료 다 올라왔어?\"", mine: "자료 요청 Skill — 요청기록 시트 · 취합 확인 · 다시 알림" },
-  { key: "originals", href: "/originals", label: "⑤ 원본 폴더", group: "", where: "구글 드라이브 권한 폴더" },
-  { key: "draft", href: "/draft", label: "⑥ 초안 작성", group: "", where: "Claude 채팅 · 초안 작성 Skill + 한글 문서 도구(MCP) → 드라이브 초안·최종본 폴더", mine: "초안 작성 Skill (proposal-draft) + 한글 문서 도구 MCP (hwpx-mcp)" },
-  { key: "verify", href: "/verify", label: "⑦ 검수·승인", group: "", where: "Claude 채팅 · 초안 작성 Skill 출처 점검 → 구글챗 ✅ 승인 스레드(대표 승인 요청 + 드라이브 링크) → 승인본 드라이브 업로드", mine: "초안 작성 Skill의 출처 점검·대표 보고 + 성과 환류 Skill의 재발 검사" },
-  { key: "retro", href: "/retro", label: "⑧ 회고·환류", group: "", where: "Claude 채팅 · 성과 환류 Skill → 05_성과문서 시트(구글 드라이브)", mine: "성과 환류 Skill (performance-feedback)" },
+  { key: "discover", href: "/discover", label: "① 공고 탐색·추천", group: "공고 고르기", where: "구글 시트(공고 수집, 매일 8~9시 자동) → Claude 채팅 · 공고 추천 Skill", mine: "공고 수집 Apps Script (추천 Skill A는 문찬희)" },
+  { key: "decide", href: "/decide", label: "② 참여 판단", group: "공고 고르기", where: "Claude 채팅 → 구글챗/이메일로 대표에게 전달" },
+  { key: "materials", href: "/materials", label: "③ 자료 목록", group: "자료 모으기", where: "구글 드라이브 문서(시트) — 위치 칸은 드라이브에 올라간 것만" },
+  { key: "agent", href: "/agent", label: "③-2 PC별 자료 갱신", group: "자료 모으기", where: "각자 PC의 Claude(사전 연동 폴더) → 자료 목록(드라이브)" },
+  { key: "requests", href: "/requests", label: "④ 자료 요청", group: "자료 모으기", where: "Claude 채팅 · 자료 요청 Skill(C) → 구글챗 공고 채팅방 📂 자료 요청 스레드(chat-space MCP)", mine: "자료 요청 Skill (material-request)" },
+  { key: "requestlog", href: "/requestlog", label: "④-2 요청 기록·취합", group: "자료 모으기", where: "구글 시트 03_공고별/[공고번호]/요청기록 (자료 요청 Skill이 만들고 고침) · Claude 채팅 \"자료 다 올라왔어?\"", mine: "자료 요청 Skill — 요청기록 시트 · 취합 확인 · 다시 알림" },
+  { key: "originals", href: "/originals", label: "⑤ 원본 폴더", group: "자료 모으기", where: "구글 드라이브 권한 폴더" },
+  { key: "draft", href: "/draft", label: "⑥ 초안 작성", group: "쓰고 내기", where: "Claude 채팅 · 초안 작성 Skill + 한글 문서 도구(MCP) → 드라이브 초안·최종본 폴더", mine: "초안 작성 Skill (proposal-draft) + 한글 문서 도구 MCP (hwpx-mcp)" },
+  { key: "verify", href: "/verify", label: "⑦ 검수·승인", group: "쓰고 내기", where: "Claude 채팅 · 초안 작성 Skill 출처 점검 → 구글챗 ✅ 승인 스레드(대표 승인 요청 + 드라이브 링크) → 승인본 드라이브 업로드", mine: "초안 작성 Skill의 출처 점검·대표 보고 + 성과 환류 Skill의 재발 검사" },
+  { key: "retro", href: "/retro", label: "⑧ 회고·환류", group: "돌아보기", where: "Claude 채팅 · 성과 환류 Skill → 05_성과문서 시트(구글 드라이브)", mine: "성과 환류 Skill (performance-feedback)" },
 ];
 
 const NOT_MINE = "담당 업무가 아닙니다";

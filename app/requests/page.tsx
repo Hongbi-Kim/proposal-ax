@@ -67,7 +67,7 @@ export default async function Requests() {
     const state = COLLECT_CHECK.filter((c) => c.owner === me);
     return (
       <div className="max-w-5xl">
-        <PageHeader title="④ 받은 자료 요청" desc="서하늘이 Claude(자료 요청 Skill)로 확인한 요청이 공고 채팅방의 📂 자료 요청 스레드에 @멘션으로 옵니다(chat-space MCP). 자료 1건 = 스레드 1개. 답은 글에 답장으로 번호를 적습니다. 파일은 스페이스가 아니라 안내된 드라이브 폴더에 올립니다." />
+        <PageHeader title="④ 받은 자료 요청" desc="서하늘이 Claude(자료 요청 Skill)로 확인한 요청이 공고 채팅방의 📂 자료 요청 스레드에 @멘션으로 옵니다." points={["자료 1건 = 스레드 1개입니다.", "답은 그 글에 답장으로 번호를 적습니다.", "파일은 스페이스가 아니라 안내된 드라이브 폴더에 올립니다."]} />
         <WhereBar where={`구글챗 · ${N.space}`} who={viewer.name} note={access.note} />
         <div className="mb-2 flex justify-end gap-1"><Pill>chat-space MCP 연결</Pill></div>
         {mine.length ? (
@@ -201,7 +201,7 @@ export default async function Requests() {
   );
   return (
     <div className="max-w-6xl">
-      <PageHeader title="④ 자료 요청 (Skill C)" desc="공고번호만 말하면 Claude가 공고 수집 시트에서 RFP·공고문 링크를 찾아 읽고, RFP 요구사항·마감 역산 일정·외부 강사 판단과 함께 필요한 자료를 원문 위치와 함께 뽑아 자료 목록(01_자료정리문서)에서 담당자·등급·위치를 찾아 요청안을 만듭니다. 확인을 받으면 공고 구글챗 스페이스에 자료별로 @멘션해 보내고 요청기록 시트를 만듭니다. 시트와 취합 확인은 ④-2에서 봅니다." />
+      <PageHeader title="④ 자료 요청 (Skill C)" desc="공고번호만 말하면 Claude가 필요한 자료를 뽑아 담당자에게 보낼 요청안을 만듭니다." points={["공고 수집 시트에서 RFP·공고문 링크를 찾아 읽고, RFP 요구사항·마감 역산 일정·외부 강사 판단을 정리합니다.", "필요한 자료를 원문 위치와 함께 뽑고, 자료 목록(01_자료정리문서)에서 담당자·등급·위치를 찾습니다.", "서하늘이 확인하면 공고 구글챗 스페이스에 자료별로 @멘션해 보내고 요청기록 시트를 만듭니다(→ ④-2)."]} />
       <WhereBar where={menu.where} who={viewer.name} note={access.note} />
 
       <div className="mb-2 flex justify-end gap-1"><Pill>Skill v0.5</Pill><Pill>chat-space MCP 연결</Pill></div>

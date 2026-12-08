@@ -147,18 +147,18 @@ export const TASKS: TaskFlow[] = [
 export type Stage = { id: string; name: string; what: string; who: { name: string; mine?: boolean; tool: string; href?: string }[]; where: Where[]; human?: string; demo?: string };
 export const STAGES: { row: string; stages: Stage[] }[] = [
   { row: "공고 고르기", stages: [
-    { id: "S0", name: "공동 자료 목록", what: "부서별 자료를 01_자료정리문서에 등록·검수", who: [{ name: "문찬희", tool: "Skill B" }], where: ["drive"], human: "담당자: 등록 방식 선택", demo: "/materials" },
+    { id: "S0", name: "공동 자료 목록", what: "부서별 자료를 01_자료정리문서에 등록·검수", who: [{ name: "문찬희", tool: "Skill B", href: "https://fde-bid-flow.vercel.app/#material-list" }], where: ["drive"], human: "담당자: 등록 방식 선택", demo: "/materials" },
     { id: "S1", name: "공고 수집·추천", what: "매일 수집 → 제외 → Hard·Soft Gate → 3건 추천", who: [{ name: "김홍비", mine: true, tool: "공고 수집", href: "/flow/collect" }, { name: "문찬희", tool: "공고 추천(Skill A)", href: "https://fde-bid-flow.vercel.app" }], where: ["srv", "drive", "ai"], demo: "/discover" },
-    { id: "S2", name: "참여 결정", what: "서하늘 선별 → 대표 확인 필요 공고만 대표 Go/No-go → 공고 스페이스", who: [{ name: "문찬희", tool: "chat-space MCP" }], where: ["chat", "person"], human: "서하늘·대표", demo: "/decide" },
+    { id: "S2", name: "참여 결정", what: "서하늘 선별 → 대표 확인 필요 공고만 대표 Go/No-go → 공고 스페이스", who: [{ name: "문찬희", tool: "chat-space MCP", href: "https://fde-bid-flow.vercel.app/#chat-space" }], where: ["chat", "person"], human: "서하늘·대표", demo: "/decide" },
   ] },
   { row: "자료·전략", stages: [
     { id: "S3", name: "요구사항 추출", what: "RFP 요구사항 표 · 마감 역산 일정 · 외부 강사 · 필요 자료", who: [{ name: "김홍비", mine: true, tool: "자료 요청 Skill", href: "/flow/request" }], where: ["ai", "srv"], demo: "/requests" },
-    { id: "S4", name: "자료 요청·취합", what: "자료별 @멘션 요청 → 업로드 확인 → 리마인드 → 요청기록 시트", who: [{ name: "김홍비", mine: true, tool: "자료 요청 Skill", href: "/flow/request" }, { name: "문찬희", tool: "chat-space MCP" }], where: ["chat", "drive"], human: "담당자: 업로드·보유 없음·기한 조정", demo: "/requestlog" },
+    { id: "S4", name: "자료 요청·취합", what: "자료별 @멘션 요청 → 업로드 확인 → 리마인드 → 요청기록 시트", who: [{ name: "김홍비", mine: true, tool: "자료 요청 Skill", href: "/flow/request" }, { name: "문찬희", tool: "chat-space MCP", href: "https://fde-bid-flow.vercel.app/#chat-space" }], where: ["chat", "drive"], human: "담당자: 업로드·보유 없음·기한 조정", demo: "/requestlog" },
     { id: "S5", name: "전략 옵션", what: "목차·차별화·인력·커리큘럼 옵션 + 과거 탈락 사유 근거", who: [{ name: "김홍비", mine: true, tool: "초안 작성 Skill · 성과 환류", href: "/flow/draft" }], where: ["ai", "person"], human: "서하늘: 옵션 선택", demo: "/draft" },
   ] },
   { row: "작성·결과", stages: [
     { id: "S6", name: "초안 작성", what: "HWPX 초안, 출처 = 한글 메모, [미확보]·[건너뜀]", who: [{ name: "김홍비", mine: true, tool: "초안 작성 Skill + 한글 MCP", href: "/flow/draft" }], where: ["pc", "ai"], human: "서하늘: 확인 포인트 답", demo: "/draft" },
-    { id: "S7", name: "검토·승인", what: "출처 점검 · 재발 검사 · 값 충돌 담당자 확인 → 대표 승인 요청", who: [{ name: "김홍비", mine: true, tool: "초안 작성 Skill", href: "/flow/draft" }, { name: "문찬희", tool: "chat-space MCP" }], where: ["ai", "chat"], human: "대표: 승인·반려", demo: "/verify" },
+    { id: "S7", name: "검토·승인", what: "출처 점검 · 재발 검사 · 값 충돌 담당자 확인 → 대표 승인 요청", who: [{ name: "김홍비", mine: true, tool: "초안 작성 Skill", href: "/flow/draft" }, { name: "문찬희", tool: "chat-space MCP", href: "https://fde-bid-flow.vercel.app/#chat-space" }], where: ["ai", "chat"], human: "대표: 승인·반려", demo: "/verify" },
     { id: "S8", name: "결과 환류", what: "낙찰 결과로 미리 채움 → 결과·사유 태그 → 05_성과문서 → 다음 공고에 반영", who: [{ name: "김홍비", mine: true, tool: "성과 환류 Skill · 수집기", href: "/flow/feedback" }], where: ["ai", "drive"], human: "서하늘: 결과·한 줄", demo: "/retro" },
   ] },
 ];

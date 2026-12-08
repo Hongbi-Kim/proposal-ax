@@ -11,7 +11,7 @@ export default function ProjectFlow() {
       <header className="mb-3">
         <div className="text-[12px] font-semibold text-[var(--accent)]">프로젝트 플로우 · 팀 커밋먼트</div>
         <h1 className="text-[22px] font-bold">공고 1건이 수집부터 결과 환류까지 가는 길 (S0~S8)</h1>
-        <p className="muted mt-0.5 max-w-4xl text-[13px]">사내 Claude + Google Chat 스페이스(공고 1건 = 스페이스 1개) + Google Drive로 운영합니다. 사람은 고르고 승인하고, 찾고 옮기고 맞추는 일은 Skill·MCP가 합니다. <span className="rounded bg-yellow-100 px-1 ring-1 ring-yellow-300">노란 칸</span>이 김홍비 담당입니다.</p>
+        <p className="muted mt-0.5 max-w-4xl text-[13px]">사내 Claude + Google Chat 스페이스(공고 1건 = 스페이스 1개) + Google Drive로 운영합니다. 사람은 고르고 승인하고, 찾고 옮기고 맞추는 일은 Skill·MCP가 합니다.</p>
       </header>
       <Legend />
 
@@ -34,9 +34,9 @@ export default function ProjectFlow() {
                     <p className="muted mt-1 text-[12px] leading-snug">{s.what}</p>
                     <div className="mt-2 space-y-1">
                       {s.who.map((w) => {
-                        const inner = <><b>{w.name}</b><span className="muted"> · {w.tool}</span>{w.href ? <span className="text-[var(--accent)]"> {w.href.startsWith("http") ? "↗" : "→"}</span> : null}</>;
+                        const inner = <><b>{w.tool}</b>{w.href ? <span className="text-[var(--accent)]"> {w.href.startsWith("http") ? "↗" : "→"}</span> : null}</>;
                         const cls = `block rounded border px-2 py-1 text-[12px] ${w.mine ? "border-yellow-300 bg-yellow-100" : "border-[var(--line)] bg-stone-50"}`;
-                        return w.href ? <a key={w.name + w.tool} href={w.href} target={w.href.startsWith("http") ? "_blank" : undefined} rel="noopener" className={`${cls} hover:brightness-95`}>{inner}</a> : <div key={w.name + w.tool} className={cls}>{inner}</div>;
+                        return w.href ? <a key={w.tool} href={w.href} target={w.href.startsWith("http") ? "_blank" : undefined} rel="noopener" className={`${cls} hover:brightness-95`}>{inner}</a> : <div key={w.tool} className={cls}>{inner}</div>;
                       })}
                     </div>
                     <div className="mt-2 flex flex-wrap gap-1">{s.where.map((w) => <span key={w} style={WHERE[w].style} className="inline-flex items-center gap-0.5 rounded border px-1 py-0.5 text-[10px]"><span aria-hidden>{WHERE[w].icon}</span>{WHERE[w].label}</span>)}</div>
@@ -49,7 +49,6 @@ export default function ProjectFlow() {
           </section>
         ))}
       </div>
-      <p className="muted mt-3 text-[12px]">공고 추천(Skill A)의 자세한 흐름은 팀 흐름 사이트(fde-bid-flow.vercel.app)와 레포(HwangSlater/fde-bid-recommend)에 있습니다. 노란 카드를 누르면 김홍비 태스크 플로우로 갑니다.</p>
     </div>
   );
 }
